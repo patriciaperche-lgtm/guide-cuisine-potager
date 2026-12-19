@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Comment le cuisiner</title>
+<meta name="claude:search" content="Guide de cuisine des fruits et légumes, en français. On cherche un produit ou une variété (pomme de terre Bintje, kiwi jaune, blette) et la fiche indique les usages idéaux, possibles ou à éviter, des idées de plats, la conservation et un texte à copier. On peut aussi partir d'un plat, comme une purée ou un gratin, pour trouver la bonne variété. Grandes illustrations colorées de produits.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121a14);--ink:light-dark(#17251b,#eef3ea);--soft:light-dark(#56655a,#a9b7ab);--line:light-dark(#dbe3d9,#2c3a2f);--leaf:light-dark(#1d5a33,#8fd08f);--onleaf:light-dark(#fff,#0f2015);--pale:light-dark(#edf4e6,#1c2a20);--no:light-dark(#b3271e,#ff9c8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e4502f;outline-offset:2px}
+[hidden]{display:none!important}
+#app{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);height:100%}
+#side{display:flex;flex-direction:column;border-right:1px solid var(--line);height:100%;min-height:0}
+#tools{padding:18px 16px 12px;display:grid;gap:10px;background:#1d5a33;color:#fff}
+#tools h1{font-size:26px;font-weight:800}
+#tools label{font-size:14px;display:grid;gap:4px}
+#tools input[type=search],#tools select{width:100%;height:44px;border:0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:#17251b;color-scheme:light}
+#tools .ck{display:flex;align-items:center;gap:10px;min-height:44px;margin-block:-6px;font-size:15px}
+#tools input[type=checkbox]{width:22px;height:22px;accent-color:#f4c430;color-scheme:light}
+#list{overflow-y:auto;flex:1;padding:4px 8px 32px}
+#list h2{font-size:17px;padding:20px 8px 6px;color:var(--leaf)}
+.it{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:4px 8px;border:0;border-radius:10px;background:none;text-align:left;line-height:1.2}
+.it:hover{background:var(--pale)}
+.it[aria-current=true]{background:var(--leaf);color:var(--onleaf)}
+.it svg{width:40px;height:40px;flex:none}
+.it b{font-weight:600;display:block}.it small{font-size:14px;color:var(--soft)}
+.it[aria-current=true] small{color:inherit}
+.none{padding:20px 8px;color:var(--soft)}
+#main{overflow-y:auto;height:100%}
+#hero{background:var(--f);color:#17251b;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,38%);align-items:center;gap:12px;padding:24px clamp(16px,4vw,48px)}
+#hero h2{font-size:clamp(32px,5vw,52px);font-weight:800;overflow-wrap:break-word}
+#hero p{margin:10px 0 0;max-width:46ch}
+#hero .fam{margin:0 0 6px;font-weight:600}
+#hero svg{width:100%;max-height:270px}
+#back{display:none}
+.body{padding:24px clamp(16px,4vw,48px) 48px;display:grid;gap:34px;max-width:1100px}
+.vs{display:flex;flex-wrap:wrap;gap:8px}
+.vs button,.mini button{min-height:44px;border:1px solid var(--line);border-radius:22px;background:none;padding:6px 14px;line-height:1.2}
+.vs button:hover,.mini button:hover{background:var(--pale)}
+.vs button[aria-pressed=true]{background:var(--leaf);color:var(--onleaf);border-color:var(--leaf);font-weight:600}
+h3{font-size:23px;font-weight:700;margin-bottom:12px}
+.best{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none}
+.best li{background:#1d5a33;color:#fff;font:700 20px/1.1 Gabarito,sans-serif;padding:14px 18px;border-radius:12px}
+.oth{margin:14px 0 0;display:grid;gap:6px}
+.oth div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px}
+.oth dt{font-weight:600}.oth dd{margin:0}.oth .no{color:var(--no)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px 36px}
+.two p,.two ul{margin:0}.two ul{padding-left:20px}.two li{margin-bottom:5px}
+#yr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+#yr span{text-align:center;font-size:14px;padding:8px 0;border-radius:6px;background:var(--pale);color:var(--soft)}
+#yr .on{background:#f4c430;color:#17251b;font-weight:600}#yr .now{outline:2px solid var(--ink);outline-offset:1px}
+.mini>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.mini strong{padding-top:10px}.mini span{display:flex;flex-wrap:wrap;gap:6px}
+#cp{min-height:48px;border:0;border-radius:12px;background:#f4c430;color:#17251b;font-weight:600;padding:0 20px}
+#msg{white-space:pre-wrap;background:var(--pale);padding:16px 18px;border-radius:12px;margin:0 0 12px;max-width:68ch;user-select:text}
+.src{font-size:14px;color:var(--soft);margin:0;max-width:68ch}
+@media(max-width:900px){.mini>div{grid-template-columns:1fr;gap:6px}.mini strong{padding:0}}
+@media(max-width:640px){
+#app{display:block;height:auto}html,body{height:auto}
+#side,#main{height:auto;border:0}#list,#main{overflow:visible}
+#app.fiche #side,#app:not(.fiche) #main{display:none}
+#back{display:block;width:100%;min-height:48px;border:0;background:#1d5a33;color:#fff;text-align:left;padding:0 16px;font-weight:600;position:sticky;top:0;z-index:2}
+#hero{grid-template-columns:minmax(0,1fr) 36%}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<aside id="side">
+<div id="tools">
+<h1>Comment le cuisiner</h1>
+<label for="q">Produit ou variété<input type="search" id="q" placeholder="Bintje, blette, kiwi…" autocomplete="off"></label>
+<label for="u">Pour en faire quoi ?<select id="u"><option value="">Tous les usages</option></select></label>
+<label class="ck" for="s"><input type="checkbox" id="s">De saison ce mois-ci</label>
+</div>
+<nav id="list" aria-label="Produits"></nav>
+</aside>
+<main id="main">
+<button id="back" type="button">← Tous les produits</button>
+<section id="hero"></section>
+<div class="body" id="body"></div>
+</main>
+</div>
+<script>
+/* CATALOGUE : une ligne par produit, facile à compléter.
+   Ligne famille  : >Nom|rayon|dessin|couleur|mois de saison|conservation|bon geste
+   Ligne variété  : Nom|couleur (vide = celle de la famille)|idéal|possible|à éviter|caractère|idées de plats
+   Codes d'usage  : cq à croquer, cr cru en salade, va vapeur/eau, pu purée, fr frites, ro rôti, ga gratin,
+                    po poêlé, so soupe, mi mijoté, fa farci, ta tarte, gr grillé, ju jus, co compote/confiture,
+                    de dessert, ap apéro, as assaisonnement */
+const CATALOGUE = String.raw`
+>Pomme de terre|RA|tuber|#d9b36a|1-12|Au sec, au frais et dans le noir, jamais à côté des oignons.|Retirer les germes et toute partie verte. Démarrer la cuisson à l'eau froide salée.
+Bintje|#dcb968|pu,fr,so|ro,ga|va,cr|Chair farineuse, riche en amidon. Elle s'écrase très bien mais se défait à l'eau.|Purée maison, frites, potage, hachis parmentier
+Agria|#e0b04a|fr,pu|ro,ga,so|cr|Chair bien jaune et farineuse, qui dore et croustille.|Frites, potatoes, purée, pommes de terre au four
+Agata|#e3c47c|ro,ga|va,mi,po|fr|Peau fine, chair fondante et douce. Elle absorbe bien les sauces.|Pommes de terre au four, gratin, plat mijoté
+Amandine|#e2c070|va,cr|po,ro|pu,fr|Chair très ferme et fine, petit goût d'amande, peau mince.|Salade de pommes de terre, raclette, poisson vapeur
+Annabelle|#dfba62|va,cr|po,ro|pu,fr|Chair ferme et jaune, longue et régulière, tient parfaitement.|Salade tiède, raclette, pommes sautées
+Charlotte|#dcb45e|va,cr,po|ro,ga,mi|pu|La chair ferme passe-partout, au léger goût de noisette.|Raclette, pommes sautées, salade, tartiflette
+Chérie|#c4575a|va,cr,po|ro,mi|pu,fr|Peau rouge, chair ferme et fondante.|Pommes rissolées, salade, raclette, papillote
+Nicola|#e0bb66|va,cr|po,ga,mi|fr|Chair ferme, jaune et fine, au goût assez marqué.|Salade, gratin dauphinois, accompagnement de viande
+Ratte|#cfa35a|va,po|ro,cr,pu|fr|Petite et allongée, chair ferme au goût de châtaigne. Donne une purée d'exception si elle est bien beurrée.|Purée fine, rissolées avec la peau, poisson
+Roseval|#b94f5c|va,po|cr,ro,mi|fr,pu|Peau rose, chair veinée de rose, fine et un peu sucrée.|Pommes sautées, tajine, salade, papillote
+Pompadour|#dcb769|va,cr,po|ro,ga|pu,fr|Chair ferme, jaune et savoureuse, cultivée surtout en Picardie.|Salade, raclette, pommes sautées
+Belle de Fontenay|#dbb45c|va,cr|po,ro|pu,fr|Variété ancienne, chair ferme au goût beurré.|Pommes vapeur, salade, légumes nouveaux
+Franceline|#c15a5c|va,po|cr,ro,mi|fr|Peau rouge, chair ferme et fondante.|Rissolées, ragoût, raclette
+Corne de gatte|#c98a7c|va,cr|po,ro|pu,fr|Petite, tordue, peau rosée, chair très ferme au goût de noisette.|Salade, cuisson avec la peau, accompagnement raffiné
+Gourmandine|#dfbd6c|va,cr|po,ro,mi|pu,fr|Chair ferme, peau fine, à cuire sans éplucher.|Salade, raclette, pommes vapeur
+Allians|#d9b154|va,po|cr,ro|pu|Chair ferme et bien jaune, garde un goût franc.|Pommes sautées, raclette, salade
+Monalisa|#e2c274|ro,ga|pu,va,mi,fr,po|cr|La polyvalente : chair fondante, ni trop ferme ni trop farineuse.|Gratin, four, purée, cuisine de tous les jours
+Samba|#dfbc66|ro,ga|pu,fr,mi|cr|Chair tendre, gros calibre, très pratique au four.|Pommes de terre farcies, gratin, purée
+Marabel|#e1bd5e|ro,pu|ga,va,mi|fr|Chair jaune fondante, douce et légèrement sucrée.|Purée, pommes au four, potée
+Caesar|#dcba70|fr,pu|ro,so|cr|Gros calibre à chair tendre, facile à éplucher.|Frites, purée, potage
+Manon|#dfb95f|fr|pu,ro|cr,va|Chair farineuse et claire, reconnue pour la frite.|Frites, potatoes, pommes noisette
+Victoria|#e0b85a|pu,fr|ro,ga,so|cr|Chair jaune et tendre, gros tubercules lisses.|Purée, frites, pommes au four
+Artemis|#e3c983|pu,ro|fr,ga,so|cr|Chair jaune pâle et tendre, peau fine.|Purée, four, soupe
+Désirée|#c6605f|ro,fr|pu,ga,mi,po|cr|Peau rouge et chair jaune clair, assez farineuse.|Potatoes, frites, rösti, gratin
+Laurette|#b9505a|fr,ro|pu,ga|cr|Peau rouge, chair jaune assez farineuse.|Frites, pommes au four, purée
+Vitelotte|#5a4070|pu,ap|va,ro,fr|ga|Chair violette au goût de châtaigne. Garder la peau à la cuisson pour fixer la couleur.|Purée violette, chips, salade colorée
+Blue Belle|#b9a0a8|ro,pu|va,ga,mi,po|fr|Peau jaune tachée de violet, chair fondante au goût fin.|Pommes au four, purée, papillote
+Primeur (Noirmoutier, île de Ré)|#e6cb88|va,po|ro,cr|pu,fr,so|Récoltée avant maturité, peau si fine qu'on la frotte seulement. À manger dans les jours qui suivent, au frais.|Poêlée au beurre salé, vapeur, légumes nouveaux
+>Patate douce|RA|tuber|#d9743a|9-3|À température ambiante, au sec. Le réfrigérateur la durcit.|Au four, laisser la peau : elle protège la chair et garde le sucre.
+Orange (Beauregard)|#d9743a|pu,ro,so|fr,ga,mi,de|cr|Chair moelleuse et sucrée, devient fondante. Les frites restent moins croustillantes qu'avec une pomme de terre.|Purée, velouté coco, frites au four, curry
+Blanche|#e6d2ac|ro,fr|pu,mi,so|cr|Plus sèche et farineuse, goût proche de la châtaigne.|Frites, rôtie, gratin, mafé
+Violette|#6e4a86|pu,ro|fr,de,so|cr|Chair dense, peu humide, couleur spectaculaire.|Purée, chips, gnocchis, gâteau
+>Carotte|RA|root|#ec7a24|1-12|Au réfrigérateur, fanes coupées sinon elles la ramollissent.|Jeune ou bio : brosser suffit, pas besoin d'éplucher.
+Orange|#ec7a24|cr,mi,so|pu,ro,ju,po,de,ap||Sucrée et croquante, la base de la cuisine de tous les jours.|Râpées, pot-au-feu, purée, carrot cake
+Botte (fanes)|#f08a34|po,ro|cr,va,ap|so|Primeur, tendre et très douce. Les fanes se mangent.|Glacées au beurre, rôties entières, pesto de fanes
+Des sables|#ea7c2b|cr,va|pu,ro,ap,ju||Poussée dans le sable, peau fine, douce et juteuse.|Râpées, bâtonnets, vapeur, purée de bébé
+Jaune|#eec04a|ro,mi|cr,so,po||Goût doux, chair ferme qui tient à la cuisson.|Couscous, poêlée, légumes rôtis
+Blanche|#eadfc2|pu,so|ro,mi,po||Très douce, saveur discrète.|Velouté, purée fine, pot-au-feu
+Violette|#5e3560|cr,ro|ap,po|mi,so|Goût légèrement poivré. La couleur déteint sur tout le plat si on la mijote.|Carpaccio, chips, rôtie au miel
+>Panais|RA|root|#eaddb6|10-3|Au réfrigérateur, 1 à 2 semaines.|Retirer le cœur des gros panais, il est fibreux.
+Panais||pu,ro,so|fr,mi,ga,cr||Sucré et anisé, goût proche de la noisette une fois rôti.|Velouté panais-poire, frites de panais, purée
+>Navet|RA|bulbroot|#b76a9a|10-5|Au réfrigérateur, une semaine. Les fanes se mangent en soupe.|Un navet lourd et petit est plus doux. Blanchir 2 minutes s'il est fort.
+Violet (Nancy, Milan)|#b76a9a|mi,so|ro,po,pu||Goût franc, un peu piquant.|Pot-au-feu, navarin d'agneau, couscous
+Boule d'or|#e6bd46|ro,pu|mi,po,so||Chair jaune, la plus douce et sucrée des variétés.|Glacés au miel, purée, rôtis avec un canard
+Nouveau en botte|#d7a3c0|po|cr,va,mi,ro|so|Tendre et juteux, presque sans amertume.|Glacés au beurre, navarin printanier, carpaccio
+Daïkon (radis blanc)|#f2efe4|cr,mi|po,so,as||Long, croquant, légèrement piquant.|Pickles, râpé avec du poisson, bouillon japonais
+>Betterave|RA|bulbroot|#8c1f4b|1-12|Crue : 2 semaines au frais. Cuite : 3 à 4 jours.|Cuire avec la peau et sans la piquer, elle s'épluche ensuite toute seule.
+Rouge crue|#8c1f4b|cr,ro|so,ju,mi,de||Goût terreux et sucré, croquante râpée.|Râpée à l'orange, rôtie entière, bortsch
+Rouge cuite|#7a1a40|cr,ap|so,pu|fr|Prête à manger, fondante.|Salade betterave-chèvre, houmous rose, gaspacho
+Chioggia|#d9557c|cr,ap|ro|mi,va|Anneaux roses et blancs qui s'effacent à la cuisson : la servir crue.|Carpaccio, salade graphique, pickles
+Jaune|#e8a52e|cr,ro|va,so,ap||Plus douce, moins terreuse, ne tache pas.|Carpaccio, rôtie au thym, salade de feta
+Crapaudine|#4e1a30|ro|cr,pu||Variété ancienne à peau d'écorce, très sucrée et dense.|Entière en croûte de sel, rôtie au vinaigre
+>Radis|RA|bulbroot|#dc3358|3-10|Sans les fanes, dans un linge humide, 3 à 4 jours.|Un bain d'eau glacée lui rend son croquant.
+Rose|#dc3358|cq,ap|cr,po||Croquant, piquant léger. Les fanes font une très bonne soupe.|Radis-beurre, salade, poêlés au beurre
+Noir|#3a3436|cr,as|po,so,ap||Chair blanche au piquant marqué. Dégorger au sel pour l'adoucir.|Râpé à la crème, tartines, chips
+Green Meat|#7fb069|cr,ap|po||Vert dehors et dedans, croquant, un peu piquant.|Carpaccio, crudités, pickles
+Red Meat|#d84a78|cr,ap|po|mi|Cœur rose vif, saveur douce.|Carpaccio, salade d'hiver, apéritif
+>Céleri-rave|RA|bulbroot|#dccfa5|9-3|Entier : 2 semaines au frais. Coupé : le citronner.|Plonger les morceaux dans l'eau citronnée, la chair noircit vite.
+Céleri-rave||cr,pu,so|ro,ga,fr,mi||Goût de céleri doux et de noisette. Plus léger que la pomme de terre.|Rémoulade, purée moitié pomme de terre, rôti entier
+>Topinambour|RA|tuber|#c08d6c|10-3|Au réfrigérateur, une semaine, car il se dessèche.|Cuire avec un peu de bicarbonate ou de sauge pour mieux le digérer. Commencer par une petite portion.
+Topinambour||so,po|pu,ro,ga,cr|fr|Goût d'artichaut et de noisette.|Velouté aux noisettes, poêlée, gratin
+>Rutabaga|RA|bulbroot|#d3a75b|10-3|2 à 3 semaines au frais.|Éplucher généreusement, la peau est épaisse.
+Rutabaga||mi,pu|so,ro,fr,ga||Entre le chou et le navet, chair jaune et sucrée.|Potée, purée avec carotte, frites au four
+>Persil tubéreux|RA|root|#e8dcba|10-3|Au réfrigérateur, une semaine.|Brosser ou éplucher finement, comme une carotte.
+Persil racine||so,pu|ro,mi,po,cr||Racine blanche au goût de persil et de céleri.|Velouté, purée, pot-au-feu
+>Salsifis|RA|root|#5c4a3c|10-3|Au réfrigérateur, quelques jours.|Mettre des gants : il colle et tache. Tremper aussitôt dans l'eau citronnée.
+Salsifis||po,mi|ga,va,so|cr|Fondant, saveur douce entre asperge et artichaut.|Au jus de viande, persillade, gratin
+>Crosne|RA|tuber|#e6d8b2|11-3|3 à 4 jours au frais, il se dessèche vite.|Frotter au gros sel dans un torchon, inutile d'éplucher.
+Crosne||po|va,mi,ga||Petit tubercule en spirale, goût d'artichaut et de salsifis.|Sautés au beurre, avec une volaille, persillade
+>Cerfeuil tubéreux|RA|root|#a98a5e|10-2|Au réfrigérateur ou en cave fraîche.|Cuisson courte, 10 à 15 minutes.
+Cerfeuil tubéreux||pu,po|so,ro||Légume rare, fin et sucré, goût de châtaigne.|Purée de fête, poêlée avec gibier ou saint-jacques
+>Manioc|RA|tuber|#7a5640|1-12|Quelques jours au frais, ou épluché et congelé.|Toujours éplucher et bien cuire : cru, il est toxique.
+Manioc||fr,va|pu,mi,so|cr|Chair blanche, dense et farineuse.|Frites de manioc, bouilli en sauce, beignets
+>Gingembre, curcuma|RA|tuber|#cfa66a|1-12|Au réfrigérateur ou congelé entier, à râper gelé.|Gratter la peau avec le dos d'une cuillère.
+Gingembre frais||as,ju|mi,po,so,de||Frais, piquant et citronné.|Marinade, wok, infusion, curry
+Curcuma frais|#dd8423|as,ju|mi,so||Terreux et poivré. Il tache fortement, mettre des gants.|Curry, lait d'or, riz parfumé
+>Courge|CO|squash|#e07b26|9-3|Entière : plusieurs mois au sec et au frais. Coupée : 4 à 5 jours au frais.|Trop dure ? 10 minutes au four avant de la couper. Une courge très amère ne se mange pas.
+Potimarron|#d9542b|so,ro,pu|fa,ga,ta,de|cr|Goût de châtaigne. La peau se mange, inutile d'éplucher.|Velouté, rôti en quartiers, risotto, farci
+Butternut|#e3b777|so,pu,ro|ga,mi,ta,de||Chair beurrée, douce, peu filandreuse.|Velouté, lasagnes, gratin, curry
+Potiron|#e5862c|so|ga,de,pu|fr,ro|Chair très aqueuse et douce, à bien égoutter.|Soupe, gratin, pumpkin pie
+Musquée de Provence|#c98a4b|so,ga|ro,co,mi,ta||Chair orange foncé, sucrée et musquée. Souvent vendue à la tranche.|Gratin provençal, soupe, confiture
+Patidou (sweet dumpling)|#ecdca2|fa,ro|pu,de||Petite courge individuelle, très sucrée, goût de noisette.|Farci au fromage, œuf cocotte dedans, rôti
+Delicata|#ecc76a|ro|fa,po,pu||Peau fine qui se mange, saveur de maïs et de patate douce.|Demi-lunes rôties, salade tiède, farcie
+Pomme d'or|#e8962c|fa,va|ro||Courge de la taille d'une pomme, goût de châtaigne.|Farcie à la crème, entière au four
+Spaghetti|#ecd06b|ro,ga|po,cr|so,pu|La chair cuite se détache en filaments, comme des pâtes.|Façon carbonara, sauce tomate, gratin léger
+Jack be little|#e67a2a|fa,ro|so,pu||Mini-citrouille, goût de châtaigne, jolie à table.|Œuf cocotte, farcie champignons, velouté servi dedans
+Kabocha (courge verte)|#3f6a45|ro,mi,pu|so,ga,ta||Chair sèche, dense et sucrée, qui tient bien en morceaux.|Tempura, curry, purée, mijoté japonais
+>Courgette|SO|long|#4e8b3c|5-10|Au réfrigérateur, 5 à 6 jours.|Garder la peau. Saler après cuisson, sinon elle rend son eau.
+Verte|#4e8b3c|po,gr,ga|cr,so,ta,mi,fa,de||Douce et tendre, la plus polyvalente de l'été.|Ratatouille, tian, velouté au fromage frais, beignets
+Jaune|#f0c235|cr,gr|po,ta,ga||Plus douce et croquante, belle couleur crue.|Tagliatelles crues, carpaccio, tarte
+Ronde|#6ba14b|fa|po,ga,so||Forme parfaite à garnir, chair fine.|Farcie à la viande, au riz ou au chèvre
+Blanche (de Virginie)|#d3dfae|po,ga|so,ta,gr||Chair ferme et fine, peu aqueuse.|Poêlée, gratin, caviar de courgette
+Fleur de courgette|#f2a92e|fa|po,ap,ta|so|Très fragile, à cuisiner le jour même. Ôter le pistil.|Beignets, farcies à la ricotta
+>Pâtisson|SO|squash|#f0ead0|7-10|Une semaine au frais, plus longtemps s'il est mûr et dur.|Petit, il se cuit avec la peau.
+Pâtisson||fa,po|ga,va,ap||Goût d'artichaut, chair ferme.|Farci, poêlé à l'ail, mini-pâtissons au vinaigre
+>Tomate|SO|tomato|#dd3526|6-9|Jamais au réfrigérateur : le froid abîme le goût et la texture.|Saler au dernier moment. Pour peler : 20 secondes dans l'eau bouillante.
+Ronde|#dd3526|fa,cr|mi,so,ga||Classique et équilibrée, tient bien la cuisson.|Tomates farcies, salade, soupe
+Grappe|#d62e22|cr|fa,ro,mi||Ferme et parfumée, avec un bon équilibre sucre et acidité.|Salade, bruschetta, tomates provençales
+Cœur de bœuf|#e2523d|cr|ta,ap|fa,mi|Très charnue, peu de jus et de pépins. Elle mérite d'être mangée crue.|Tomate-mozza, carpaccio, burger
+Noire de Crimée|#6d2f2b|cr|ap,so|mi,fa|Chair fondante, sucrée, peu acide.|Salade, carpaccio, gaspacho
+Green Zebra|#8faa3a|cr,ap|so,co||Verte même mûre, acidulée et juteuse.|Salade de tomates colorées, salsa, gaspacho vert
+Ananas|#eca336|cr|ap,ju|mi|Grosse, jaune marbrée de rouge, douce et fruitée.|Carpaccio, salade avec burrata
+Andine cornue|#d23a24|cr,mi|ro,ta,gr||Forme de piment, très charnue, presque sans pépins.|Coulis, salade, tomates confites
+Roma, San Marzano|#cf2d22|mi,ro|co,ta,as|cr|Allongée, dense et peu juteuse : la reine des sauces.|Sauce tomate, pizza, tomates séchées
+Cerise et cocktail|#e03a28|cq,ap|cr,ro,ta||Sucrée, à picorer. Rôtie, elle devient confite.|Brochettes, clafoutis salé, pâtes aux tomates rôties
+Verte (non mûre)|#9dbb58|co,po||cr|À cuire uniquement. Acide et ferme.|Confiture, beignets, chutney
+>Aubergine|SO|long|#4a2350|6-10|Au réfrigérateur, 4 à 5 jours.|La cuire à cœur : crue ou croquante, elle est indigeste. Elle boit l'huile, préférer le four.
+Violette|#4a2350|ro,mi,ga|gr,fa,po|cr|Chair fondante une fois bien cuite.|Caviar, moussaka, ratatouille, parmigiana
+Graffiti (zébrée)|#8d5a92|gr,ro|po,ga,fa|cr|Peau fine, chair douce avec peu d'amertume.|Tranches grillées, rôtie au miso, antipasti
+Blanche|#f1ecdc|ro,gr|mi,ga|cr|Saveur douce, proche du champignon, peau plus épaisse.|Caviar clair, gratin, rôtie entière
+Longue asiatique|#7c4a8e|po,gr|mi,ro|cr|Fine, peu de graines, cuit très vite.|Wok sauce soja, curry thaï, brochettes
+>Poivron|SO|pepper|#d4302a|6-10|Au réfrigérateur, une semaine.|Le griller entier puis l'enfermer 10 minutes dans un sac : la peau part seule.
+Rouge|#d4302a|ro,gr|cr,fa,mi,so,ap,po||Le plus mûr, sucré et juteux.|Poivrons marinés, houmous de poivron, piperade
+Jaune ou orange|#f0a824|cr,gr|ro,fa,ap,po||Doux et fruité.|Crudités, brochettes, farcis au riz
+Vert|#4d8c3a|po,mi|fa,gr|so|Cueilli avant maturité, plus amer.|Chili, ratatouille, fajitas
+Corne de bœuf|#cb2d25|gr,po|ro,cr,fa||Long et charnu, très doux, peau fine.|Grillé à l'huile d'olive, farci à la feta
+Padrón|#5e9a3e|po,ap|gr||Petit piment vert doux. Certains piquent, c'est la surprise.|Tapas : poêlés à la fleur de sel
+Piment|#c8261e|as|mi,po,co|cq|Fort. Retirer les graines pour l'adoucir et se laver les mains.|Huile pimentée, curry, salsa
+>Concombre|SO|long|#3f7f3a|4-10|Au réfrigérateur, 4 à 5 jours.|Le faire dégorger au sel 20 minutes pour une salade qui ne baigne pas.
+Long (hollandais)|#3f7f3a|cr,ap|so,ju|ro,mi|Frais et très aqueux, peau fine.|Tzatziki, salade à la crème, soupe froide
+Noa, mini|#4e9143|cq,ap|cr|mi|Petit format croquant, sans pépins, se mange avec la peau.|Bâtonnets, lunch box, salade grecque
+Épineux (court)|#5b8d42|cr|so,ap|mi|Plus ferme et plus parfumé, à éplucher.|Salade à la menthe, pickles
+Cornichon frais|#6f9d46|as|ap,cr||À mettre en bocal au vinaigre.|Cornichons maison, malossols
+>Fenouil|FE|bulb|#dbe8b4|5-12|Au réfrigérateur, 4 à 5 jours.|Garder les plumets verts, ils s'utilisent comme de l'aneth.
+Fenouil||cr,po,ro|va,mi,so,ga,gr||Anisé et croquant cru, doux et fondant cuit.|Salade orange-fenouil, braisé, avec du poisson
+>Artichaut|FE|artichoke|#7c9a55|5-10|La tige dans l'eau, 2 à 3 jours. Cuit : le manger sous 24 heures.|Casser la tige à la main pour retirer les fibres.
+Camus de Bretagne|#86a35c|va|fa,ga,so|cr|Gros et charnu, fond généreux.|À la vinaigrette, fonds farcis, velouté
+Violet (poivrade)|#7d5a7c|cr,po|mi,gr,ap||Petit et tendre, se mange presque entier.|Cru à l'huile d'olive, barigoule, antipasti
+>Asperge|FE|spear|#7fa64b|3-6|Debout dans un fond d'eau ou dans un linge humide, 2 à 3 jours.|Casser la base : elle cède là où elle devient dure.
+Verte|#6f9f3f|po,gr,ro|va,cr,so,ta||Croquante et végétale, sans épluchage.|Risotto, poêlée au parmesan, œuf mollet
+Blanche|#f1e9cf|va|ga,so,po|cr|Douce et fondante, à éplucher de la pointe vers la base.|Sauce mousseline, vinaigrette, velouté
+Violette|#8a6a93|va,po|cr,gr||Pointe violette, goût fruité, légèrement amer.|Vinaigrette, poêlée, risotto
+>Chou|FE|head|#7fae57|9-4|Entier : 1 à 2 semaines au frais.|Une cuisson courte ou un peu de vinaigre dans l'eau limite l'odeur.
+Vert frisé (Milan)|#5f9748|mi,fa|so,po|cr|Feuilles gaufrées et souples.|Chou farci, potée, embeurrée
+Blanc|#dbe6bb|cr,mi|so,po,as||Dense et croquant, se garde longtemps.|Coleslaw, choucroute, soupe
+Rouge|#7a3564|cr,mi|po,as||Sucré. Un filet de vinaigre ravive sa couleur.|Salade aux pommes, braisé aux marrons
+Pointu|#8fbd5f|po,ro|cr,va,mi,gr||Tendre et doux, cuit vite, facile à digérer.|Quartiers rôtis, wok, salade
+Kale|#3f7544|ap,po|cr,so,ju||Masser les feuilles crues à l'huile pour les attendrir.|Chips de kale, poêlée, smoothie vert
+Kale noir (cavolo nero)|#2f5340|so,mi|po,ap||Feuilles longues et sombres, goût intense.|Soupe toscane, pâtes, poêlée
+De Bruxelles|#78a64d|ro,po|va,ga,mi||Rôti, il caramélise et perd son amertume.|Rôtis au lard, poêlés aux châtaignes
+Romanesco|#a5c94b|va,ro|cr,ga,ap,po|mi|Goût de noisette, plus fin que le chou-fleur.|Vapeur, rôti aux épices, pâtes
+Chinois|#d5e5a3|cr,po|so,as||Léger et juteux.|Wok, salade au sésame, kimchi
+Pak choï|#6fa857|po,va|so,gr||Côtes croquantes, feuilles tendres. 4 minutes suffisent.|Sauté ail-gingembre, bouillon, ramen
+Chou-rave|#a9c97a|cr,po|va,so,ro,ap||Croquant, goût de radis doux et de noisette.|Râpé en rémoulade, bâtonnets, poêlée
+>Chou-fleur|FE|broc|#f4eedb|1-12|Au réfrigérateur, 4 à 5 jours, dans ses feuilles.|Les feuilles et le trognon se mangent aussi, rôtis ou en soupe.
+Blanc|#f4eedb|ga,ro,so|cr,pu,va,ap,mi||Doux, prend très bien les épices.|Gratin, rôti entier, taboulé de chou-fleur, curry
+Violet, orange ou vert|#9a67a8|cr,ro|ap,va|mi|Même goût que le blanc, en plus doux. Cuisson courte pour garder la couleur.|Crudités, rôti, pickles
+>Brocoli|FE|broc|#4f8f45|6-11|Au réfrigérateur, 3 à 4 jours.|Éplucher le pied et le cuire aussi. 5 minutes suffisent.
+Brocoli|#4f8f45|va,po|ro,so,ga,cr,ta||Vert et tendre, devient fort s'il est trop cuit.|Wok, quiche saumon-brocoli, pâtes, velouté
+Brocolini, brocoli à jets|#5d9a4c|po,gr|va,ro|so|Tiges fines et tendres, goût proche de l'asperge.|Poêlé à l'ail, grillé au citron
+>Blette|FE|chard|#4b8c3d|5-11|Dans un linge humide au frais, 2 à 3 jours.|Séparer les côtes des feuilles : 10 minutes pour les côtes, 3 pour les feuilles.
+Verte à côtes blanches|#4b8c3d|ga,ta|po,so,mi,fa|cr|Deux légumes en un : côtes fondantes, feuilles proches de l'épinard.|Gratin de côtes, tourte, farcis, cannellonis
+À côtes colorées|#d23b5b|po|ga,ta,mi,cr||Goût plus doux. Les jeunes feuilles se mangent crues.|Poêlée à l'ail, tarte colorée, risotto
+>Épinard|FE|leaf|#3f7d38|3-6,9-11|Au réfrigérateur, 2 jours.|Il fond énormément : compter 250 à 300 g par personne.
+Feuilles|#3f7d38|po,ta|so,ga,fa||Goût franc, légèrement acidulé.|Quiche chèvre-épinards, lasagnes, curry de pois chiches
+Jeunes pousses|#59994a|cr|ju,po|mi|Tendres et douces, prêtes à assaisonner.|Salade, smoothie, pâtes au dernier moment
+>Oseille|FE|leaf|#5fa043|4-10|2 jours au frais, dans un linge humide.|Elle est très acide, un peu de crème l'équilibre.
+Oseille||as,so|po,ta,cr||Acidité citronnée, elle fond en sauce.|Saumon à l'oseille, soupe, omelette
+>Cardon|FE|chard|#b6c69a|10-1|3 à 4 jours au frais.|Retirer les fils et cuire dans une eau citronnée, 30 à 40 minutes.
+Cardon||ga,mi|va|cr|Goût d'artichaut, légère amertume. Spécialité lyonnaise.|Gratin à la moelle, au jus, béchamel
+>Céleri branche|FE|chard|#9cc56a|6-11|Une semaine au frais. Dans l'eau, il redevient croquant.|Retirer les fils. Les feuilles parfument les bouillons.
+Céleri branche||cr,mi|so,ju,ap,po||Croquant et très aromatique.|Bâtonnets au fromage frais, bolognaise, jus vert
+>Endive|FE|endive|#eef0c2|10-4|Dans le noir et au frais, 5 à 6 jours, car la lumière la rend amère.|Retirer le petit cône à la base, c'est lui le plus amer.
+Blanche|#eef0c2|cr,ga|po,mi,ta,ap||Croquante crue, fondante et légèrement amère cuite.|Endives au jambon, salade noix-roquefort, braisées
+Rouge (carmine)|#b03a5c|cr,ap|po|ga|Plus douce. Elle perd sa couleur à la cuisson.|Salade, feuilles garnies pour l'apéritif
+>Salade|FE|head|#83b84c|1-12|Lavée, essorée, dans une boîte avec un papier absorbant : 4 à 5 jours.|Assaisonner au dernier moment. Une salade fatiguée finit très bien en soupe.
+Laitue, batavia|#83b84c|cr|so,po||Tendre ou croquante, saveur douce.|Salade verte, burger, petits pois à la française
+Feuille de chêne|#8c4a3f|cr||mi|Très tendre, léger goût de noisette.|Salade de chèvre chaud, salade composée
+Sucrine|#7cb046|cr,gr|po,ap||Petite, croquante et sucrée, tient à la cuisson.|César, grillée à la plancha, braisée
+Romaine|#6ba340|cr|gr,so||Feuilles longues et très croquantes.|Salade César, wraps, grillée
+Mâche|#4f8f3c|cr|so,as||Douce, goût de noisette, idéale en hiver.|Avec betterave et noix, saumon fumé
+Roquette|#4c8a35|cr,as|ap,so|mi|Poivrée et piquante.|Pizza, pesto, carpaccio de bœuf
+Frisée, scarole|#b7cf6a|cr|po,so||Amère et croquante, aime les sauces chaudes.|Salade lyonnaise, scarole aux haricots blancs
+Cresson|#3c7a35|so,cr|as,po||Poivré. Toujours bien laver ; cuire le cresson sauvage.|Velouté, sandwich œuf-cresson, beurre de cresson
+Pissenlit|#5c9440|cr|po,so||Amer, à assaisonner chaud.|Salade aux lardons et œuf poché
+Radicchio, trévise|#8d2745|cr,gr|po,mi||Amertume franche, qui s'adoucit à la cuisson.|Risotto, grillé au balsamique, salade à l'orange
+Pourpier|#6aa04a|cr|so,po||Feuilles charnues, croquantes et acidulées.|Fattouch, salade de tomates
+>Poireau|FE|leek|#8fb868|9-4|Au réfrigérateur, une semaine.|Fendre en long et rincer feuille à feuille. Le vert va dans la soupe.
+Classique|#8fb868|so,ta,po|va,mi,ga,ro||Doux et fondant, base des plats d'hiver.|Fondue de poireaux, quiche, poireaux vinaigrette
+Primeur (jeune)|#a5ca78|va,gr|po,ta,cr||Plus fin et sucré, cuit vite.|Vinaigrette, grillé entier, plancha
+>Oignon|AI|bulb|#d09a4a|1-12|Au sec, à l'air et dans le noir, loin des pommes de terre.|Le passer 10 minutes au froid avant de couper pour moins pleurer.
+Jaune|#d09a4a|mi,so,ta|po,ro,fa|cq|Le goût le plus marqué, idéal en cuisson longue.|Soupe à l'oignon, pissaladière, plats mijotés
+Rouge|#8d2f55|cr,as|gr,co,ro,ta||Doux et sucré, parfait cru.|Salade grecque, pickles, confit d'oignons
+Rose de Roscoff|#cf8783|cr,co|ro,ta,mi||Fruité et peu piquant.|Confit, tarte fine, salade
+Blanc|#f0eadb|cr,po|fa,mi,as||Juteux et doux, se garde moins longtemps.|Salade, farcis, beignets
+Doux des Cévennes|#e0b27b|cr,fa|ro,co,ta||Gros et sucré, sans piquant.|Farci, rôti entier, cru en tartine
+Nouveau, cébette|#b7d190|cr,as|gr,po,ap||Tige verte comprise, frais et léger.|Salade, wok, omelette, plancha
+>Échalote|AI|bulb|#b3745c|1-12|Au sec et à l'air, plusieurs semaines.|La ciseler au couteau : mixée, elle devient amère.
+Échalote||as,po|co,ro,cr||Plus fine que l'oignon, légèrement aillée.|Vinaigrette, sauce au vin, confites avec une bavette
+>Ail|AI|bulb|#efe6dd|1-12|Au sec et à l'air, jamais au réfrigérateur.|Retirer le germe. Ne pas le laisser brunir, il devient amer.
+Blanc ou violet|#e8dbe0|as,ro|po,mi,so||Puissant cru, doux et crémeux confit.|Persillade, aïoli, têtes rôties entières
+Nouveau|#e9e3ea|as,ro|cr,po||Frais, juteux et plus digeste. Au frais, une semaine.|Frotté sur du pain, rôti, salade de tomates
+Des ours|#4f9443|as,cr|so,ta||Feuilles au goût d'ail, au printemps. Éviter la cueillette sauvage sans certitude, il a des sosies toxiques.|Pesto, beurre, omelette
+>Haricot|CS|pod|#5b9a3f|6-10|Au réfrigérateur, 2 à 3 jours.|Toujours cuire : les haricots crus sont toxiques.
+Vert|#5b9a3f|va,po|mi,so|cr|Fin et croquant. L'eau glacée après cuisson fixe le vert.|Salade niçoise, persillade, accompagnement de viande
+Beurre|#ecd14e|va,po|mi|cr|Jaune, charnu et fondant.|À l'ail, salade tiède, mijotés à la tomate
+Plat (coco plat)|#6fa748|mi,po|va|cr|Large et charnu, goût prononcé.|À la tomate, poêlée, curry
+Coco de Paimpol|#ece0bd|mi,so|pu|cr|À écosser, fondant, sans trempage. Saler en fin de cuisson.|Cassoulet, salade tiède, soupe au pistou
+>Petit pois|CS|pod|#6fb243|4-7|Dans la cosse, 2 jours au frais. Le sucre se perd vite.|Un kilo en cosses donne environ 400 g de pois.
+À écosser|#6fb243|va,mi|so,pu,cr,po||Sucré et tendre. Les cosses font un bon bouillon.|À la française, risotto, velouté à la menthe
+Pois gourmand, mange-tout|#82bf4f|po,va|cr,ap|so|Se mange entier, croquant. Ôter le fil.|Wok, salade, poêlée de printemps
+>Fève|CS|pod|#86b858|4-7|Dans la cosse, 3 jours au frais.|Retirer la seconde peau après 1 minute d'eau bouillante. Interdite en cas de déficit en G6PD (favisme).
+Fève||po,va|pu,cr,so,ap||Petite et jeune, elle se croque à la fleur de sel.|Poêlée au chorizo, houmous de fèves, salade à la feta
+>Maïs doux|CS|corn|#f2c53a|7-10|Avec ses feuilles, 2 jours au frais.|Ne pas saler l'eau de cuisson, les grains durcissent.
+Épi||gr,va|so,po,cr,ap||Grains sucrés et juteux.|Grillé au beurre, salade, velouté, galettes
+>Champignon|CS|mushroom|#e6d9c6|1-12|Au réfrigérateur dans un sac en papier, 2 à 4 jours.|Brosser ou rincer très vite, ne jamais laisser tremper. Saler en fin de cuisson.
+De Paris blanc|#efe6d8|cr,po|so,ta,mi,ga,fa||Doux, se mange cru ou cuit.|Salade à la crème, velouté, quiche, blanquette
+De Paris brun|#a8784f|po,mi|cr,fa,ta,gr||Plus ferme et plus parfumé que le blanc.|Bœuf bourguignon, poêlée, risotto
+Portobello|#8a5f42|fa,gr|ro,po||Grand chapeau charnu.|Farci, burger végétarien, plancha
+Pleurote|#b9aa98|po,gr|mi,so,ro|cr|Chair souple et saveur douce.|Poêlée persillée, wok, effiloché végétal
+Pleurote du panicaut (eryngii)|#d3bd9c|gr,po|ro,mi|cr|Pied très charnu, texture presque de saint-jacques.|Tranches grillées, rôti au beurre, brochettes
+Shiitaké|#7b5338|po,so|mi|cr|Goût boisé intense. Toujours bien cuire : cru, il peut provoquer une éruption.|Ramen, wok, risotto
+Girolle|#e8a12c|po|mi,ta,so|cr|Fruitée et poivrée. Saisir vite, à feu vif.|Omelette, volaille, pâtes
+Cèpe|#96643a|po|ro,ta,mi||Charnu, goût de noisette et de sous-bois.|Persillade, tarte fine, risotto
+>Persil|HE|herb|#3f8c3a|1-12|Dans un verre d'eau au frais, ou haché au congélateur.|L'ajouter en fin de cuisson.
+Plat ou frisé||as|cr,so||Le plat a plus de goût, le frisé décore.|Persillade, taboulé, beurre maître d'hôtel
+>Basilic|HE|herb|#4b9a3c|5-10|À température ambiante, dans un verre d'eau. Le froid le noircit.|Ciseler au dernier moment, ne pas cuire.
+Basilic||as|cr,ap,de|mi|Frais et poivré.|Pesto, tomate-mozzarella, fraises au basilic
+>Menthe|HE|herb|#4ba268|4-10|Dans un linge humide au frais.|Froisser les feuilles pour libérer le parfum.
+Menthe||as,ju|cr,de|mi|Fraîche et vive.|Thé, taboulé, mojito, salade de fruits
+>Coriandre|HE|herb|#58a345|4-10|Dans un verre d'eau au frais.|Les tiges et les racines parfument les currys.
+Coriandre||as|cr,so,ju||Citronnée. Certaines personnes lui trouvent un goût de savon.|Guacamole, curry, bò bún
+>Ciboulette|HE|herb|#4a8f3e|3-10|Dans un linge humide au frais, ou ciselée au congélateur.|Couper aux ciseaux, ne pas cuire.
+Ciboulette||as|ap,cr|mi|Goût d'oignon très doux.|Fromage blanc, omelette, pommes de terre
+>Aneth|HE|herb|#6aa352|5-10|Dans un linge humide au frais.|À ajouter cru, hors du feu.
+Aneth||as|cr,so||Anisé et frais.|Saumon, concombre à la crème, pommes de terre
+>Estragon|HE|herb|#5a9448|5-10|Dans un linge humide au frais.|Goût puissant, une petite quantité suffit.
+Estragon||as|mi||Anisé et poivré.|Poulet à l'estragon, béarnaise, vinaigre
+>Thym, romarin, laurier, sauge|HE|herb|#6f8f6a|1-12|Se gardent très bien séchés.|À mettre dès le début de la cuisson.
+Thym|#7b9470|as|mi,ro,gr||Parfum de garrigue.|Légumes rôtis, agneau, bouquet garni
+Romarin|#5d8268|as|ro,gr,de||Résineux et puissant.|Pommes de terre rôties, focaccia, agneau
+Sauge|#9cb197|as|po,ro||Chaude et camphrée.|Gnocchis au beurre de sauge, porc, courge
+Laurier|#557f4f|as|mi,so||Feuille à retirer avant de servir. Utiliser uniquement le laurier-sauce.|Pot-au-feu, marinade, sauce tomate
+>Citronnelle|HE|leek|#c9d68a|1-12|Au réfrigérateur 2 semaines, ou congelée.|Utiliser la partie blanche, écrasée au couteau.
+Citronnelle||as|so,mi,ju||Citronnée et fraîche, sans acidité.|Soupe thaï, bœuf citronnelle, infusion
+>Pomme|PE|apple|#cf3b32|8-4|Au frais, loin des autres fruits qu'elle fait mûrir.|Un filet de citron évite qu'elle brunisse.
+Golden|#e5cf58|cq,de|co,ta,po,ro||Douce, sucrée, fondante. Elle convient à tout.|Tarte, tatin, beignets, compote
+Gala|#d9543c|cq|ju,cr,co||Croquante, sucrée, peu acide. Très appréciée des enfants.|Goûter, salade de fruits, compote sans sucre
+Granny Smith|#8bbf45|cr,cq|de,ta,ju,ro||Acidulée et très croquante.|Salade, crumble, tartare de poisson, jus vert
+Pink Lady|#e06a72|cq|cr,ta,ro||Croquante, équilibre entre sucre et acidité.|À croquer, tarte fine, salade
+Fuji|#d9695a|cq|cr,ju||Très sucrée, juteuse et croquante.|Goûter, salade de chou, jus
+Reine des reinettes|#e0a63f|de,ta|cq,co,ro,po||Parfumée, sucrée et acidulée, tient à la cuisson.|Tarte tatin, pommes au four, boudin aux pommes
+Reinette grise du Canada|#b59a55|ro,ta|de,co,po|cr|Peau rugueuse, goût rustique et acidulé.|Pommes au four, tarte, chausson, boudin
+Boskoop|#b8683f|ro,de|co,ta,po||Grosse, ferme et acide, parfaite à la cuisson.|Strudel, pommes au four, crumble, rôti de porc
+Canada blanche|#d9cf6b|co,ta|ro,de|cq|Acidulée, chair tendre.|Compote, tarte normande, pommes au four
+Elstar|#e0713c|cq,ta|co,de,ju||Juteuse, parfumée et acidulée.|Tarte, compote, goûter
+Jonagold|#dd7a3a|cq,de|co,ta,ju||Grosse, juteuse, sucrée et acidulée.|Gâteau aux pommes, tarte, compote
+Braeburn|#bd4436|cq,ta|ro,cr||Ferme, croquante, bien équilibrée.|Tarte, pommes rôties, salade
+Chantecler (Belchard)|#e0c552|ta,de|cq,ro,co||Parfumée, acidulée, garde sa forme.|Tarte tatin, pommes poêlées, gâteau
+Ariane|#b92f35|cq|cr,ta,ju||Rouge, croquante, sucrée-acidulée. Née en France et résistante à la tavelure.|À croquer, salade, tarte
+Juliet|#c2333a|cq|cr,ju,co||Variété cultivée en bio, croquante et sucrée.|À croquer, salade de fruits, compote
+Idared|#c83c3c|ta,co|cq,ro||Acidulée, de bonne conservation, tient à la cuisson.|Tarte, compote, pommes au four
+Antarès|#cf8a44|cq|ta,ro||Très aromatique, sucrée, bien ferme.|À croquer, tarte, avec du fromage
+Melrose|#a5353a|cq,de|co,ta,ro||Sucrée et parfumée, s'affine avec la garde.|Gâteau, compote, tarte
+>Poire|PE|pear|#b9bf4a|8-4|À température ambiante pour mûrir, puis au frais.|Elle est mûre quand la chair cède près de la queue.
+Williams|#d9cf4f|cq,co|de,ta,ju||Très parfumée et fondante, fragile une fois mûre.|Compote, sorbet, tarte, poires au sirop
+Conférence|#a09a4a|cq,de|ta,cr,po,ro||Longue, juteuse et sucrée, tient à la cuisson.|Poire Belle-Hélène, salade au bleu, pochée
+Comice|#c9c158|cq|cr,ap|de|La plus fondante et raffinée, à déguster telle quelle.|Nature, avec roquefort, carpaccio
+Beurré Hardy|#a98c4a|cq|cr,ta||Beurrée et juteuse, légèrement acidulée.|Nature, tarte, avec fromage
+Guyot|#cfd06a|cq,co|ta,de||Précoce, juteuse et douce, celle de la fin de l'été.|Salade de fruits, compote, clafoutis
+Passe-crassane|#b7a85c|cq,de|co,ro||Poire d'hiver, granuleuse, juteuse et acidulée.|Pochée au vin, gibier, nature
+Angélys|#b5944c|cq|cr,de,ta||Poire d'hiver très fondante, sucrée, de longue conservation.|Nature, pochée, avec foie gras
+Abate|#c3b44c|cq,de|cr,ro||Très allongée, sucrée et fondante.|Pochée, rôtie au miel, salade
+Nashi|#d9b75c|cq|cr,ju|co|Croquant de pomme, jus de poire, très désaltérant.|Nature bien frais, salade, marinade coréenne
+>Coing|PE|pear|#e5bf2f|9-11|2 à 3 semaines au sec. Il parfume toute la pièce.|Garder peau et pépins pour la gelée, ils sont riches en pectine.
+Coing||co|mi,ro,de|cq,cr|Trop dur et âpre cru, il devient rosé et très parfumé cuit.|Gelée, pâte de coing, tajine d'agneau
+>Raisin|PE|grape|#7aa23c|8-11|Au frais, une semaine. Le sortir une heure avant.|Laver juste avant de manger.
+Chasselas|#c9c25a|cq|de,ju,ta||Petit, doré et juteux, peau fine.|Nature, avec une volaille, tarte
+Muscat|#4d3560|cq|de,ju,cr||Parfum musqué très intense.|Nature, avec fromage, foie gras
+Italia|#bccb62|cq|cr,ta||Gros grains charnus, légèrement musqués.|Nature, brochettes fruits et fromage
+Rosé, rouge sans pépins|#b34d5f|cq,ap|cr,ro||Croquant et sucré, facile pour les enfants en coupant les grains en long.|Goûter, rôti avec feta, salade
+Noir (Lavallée, Ribol)|#37284f|cq|ro,de,ju||Gros grains croquants, saveur douce.|Plateau de fromages, cailles aux raisins
+>Figue|PE|fig|#5d3560|7-10|2 jours au frais, elle est très fragile.|Elle se mange avec la peau. Une petite goutte à la base est un signe de maturité.
+Noire ou violette|#4f2f55|cq,ap|ta,ro,co,cr||Sucrée, chair rouge et parfumée.|Avec chèvre et miel, tarte, rôtie, magret
+Blanche ou verte|#a9b95b|cq|co,ta,cr||Plus douce, peau fine.|Nature, confiture, jambon cru
+>Kaki|PE|tomato|#ee7a1f|10-1|Laisser mûrir à température ambiante.|Vérifier la variété : l'une se mange molle, l'autre ferme.
+Muscat (Hachiya)|#ea6a1c|cq|de,co,ju|cr|À manger très mûr, presque gélatineux. Ferme, il est astringent.|À la cuillère, smoothie, mousse
+Persimon, Fuyu|#f08a2a|cq,cr|ap,ro,de|co|Se croque ferme, comme une pomme. Doux et sucré.|Salade roquette-feta, carpaccio, goûter
+>Grenade|PE|pome|#c22b45|9-1|Plusieurs semaines au frais.|L'ouvrir et l'égrener dans un saladier d'eau, sans éclaboussures.
+Grenade||cr,ju|cq,as,de||Grains juteux, sucrés et acidulés.|Taboulé, houmous, caviar d'aubergine, yaourt
+>Rhubarbe|PE|rhub|#cf4f63|4-7|3 à 4 jours au frais, ou en tronçons au congélateur.|Ne manger que les tiges : les feuilles sont toxiques.
+Rhubarbe||co,ta|de,mi|cq|Très acide, à adoucir avec du sucre ou des fraises.|Compote, tarte meringuée, crumble fraise-rhubarbe
+>Pêche|NO|stone|#f2a05a|6-9|À température ambiante, puis au frais une fois mûre.|Pour peler : 30 secondes dans l'eau bouillante.
+Jaune|#f2a04a|ta,cq|ro,de,co,gr||Chair ferme, sucrée et acidulée, tient à la cuisson.|Tarte, rôtie au romarin, confiture
+Blanche|#f3c3b0|cq|ju,cr,de|ta|Très juteuse et parfumée, plus fragile.|Nature, soupe de pêches, pêche Melba
+Plate|#f1b89a|cq|cr,ap||Petite, très douce, facile à manger à la main.|Goûter, salade à la burrata
+De vigne (sanguine)|#8f2d45|co,de|cq,ta,ro||Chair rouge, goût prononcé, en fin d'été.|Confiture, pochée au vin, tarte
+>Nectarine, brugnon|NO|stone|#d9492f|6-9|À température ambiante, puis au frais une fois mûre.|Peau lisse, inutile de la peler.
+Jaune|#df5a30|cq,ta|gr,ro,cr||Ferme et acidulée, parfaite grillée.|Tarte, plancha, salade avec jambon cru
+Blanche|#e2767a|cq|cr,ju,de||Sucrée, douce et juteuse.|Nature, salade de fruits, carpaccio
+>Abricot|NO|stone|#f29a36|6-8|À température ambiante, 2 à 3 jours.|Cuit, il devient plus acide : goûter avant de sucrer.
+Bergeron|#ee8a35|ta,co|cq,de,ro||Ferme, sucré et acidulé, le meilleur pour la cuisson.|Tarte, confiture, clafoutis, tajine
+Orangé de Provence (Polonais)|#f2a545|co,ta|de,ro|cq|Acidulé et charnu, fait pour la cuisine.|Confiture, tarte, abricots rôtis
+Rouge du Roussillon|#ec7c3a|cq,co|ta,de||Petit, taché de rouge, sucré et parfumé.|Nature, confiture, clafoutis
+Orangered|#e9683a|cq|ta,ro,de||Précoce, orange vif, sucré et juteux.|Nature, rôti au miel, salade de fruits
+>Cerise|NO|cherry|#a81c2e|5-7|Au frais, 2 à 3 jours, avec les queues.|Laver sans retirer la queue, sinon elle se gorge d'eau.
+Burlat|#8e1a2c|cq|de,co||Précoce, rouge foncé, tendre et très juteuse.|Nature, clafoutis, soupe de cerises
+Summit, Bigarreau|#b5283a|cq,de|co,ta,cr||Grosse, ferme, croquante et sucrée.|Clafoutis, forêt-noire, nature
+Napoléon|#e59a70|cq|de,co||Jaune et rose, ferme, sucrée-acidulée.|Nature, cerises à l'eau-de-vie
+Griotte, Montmorency|#cf2533|co,de|ta,mi|cq|Acide, pour la cuisine.|Confiture, tarte, sauce pour canard
+>Prune|NO|plum|#5d3a78|7-9|À température ambiante, puis quelques jours au frais.|La fine pellicule blanche est naturelle, c'est un signe de fraîcheur.
+Mirabelle|#f0b52f|ta,co|cq,de,po||Petite, dorée, très sucrée. Spécialité de Lorraine.|Tarte, confiture, clafoutis, avec du porc
+Reine-claude|#a3b34a|cq,co|ta,de||Verte, la plus parfumée et juteuse.|Nature, confiture, tarte
+Quetsche|#463363|ta,co|de,mi|cr|Ferme, acidulée, peu juteuse : elle ne détrempe pas la pâte.|Tarte alsacienne, confiture, chutney
+Prune d'Ente|#5c355e|de,co|cq,mi||C'est elle qui donne les pruneaux d'Agen.|Far, tajine, confiture
+Américano-japonaise (rouge, noire, jaune)|#a52f45|cq|cr,ro,ta||Grosse, très juteuse, sucrée à peau acidulée.|Nature, rôtie, salade de fruits
+>Fraise|RO|straw|#dc2f36|4-9|La manger le jour même, ou 24 heures au frais. La sortir avant.|Laver rapidement avant d'équeuter, jamais l'inverse.
+Gariguette|#e04632|cq,de|ta,cr||Allongée, acidulée et parfumée, la première du printemps.|Nature, tarte, fraisier
+Ciflorette|#e2523a|cq|de,ta|co|Allongée, sucrée et très parfumée, fragile.|Nature, avec chantilly, pavlova
+Mara des bois|#c62433|cq,de|ta,ap|co|Parfum de fraise des bois.|Nature, pavlova, tartare de fraises
+Charlotte|#cf2a34|cq|de,ta,ju||Ronde, sucrée, goût proche de la fraise des bois.|Nature, charlotte, salade de fruits
+Ronde (Clery, Darselect…)|#d62a30|ta,de|cq,co,ju||Ferme et brillante, se tient bien sur un gâteau.|Tarte, fraisier, confiture, smoothie
+>Framboise|RO|berry|#d63a62|6-10|24 à 48 heures au frais, en une seule couche.|Ne pas la laver, ou très vite : elle se gorge d'eau.
+Framboise||cq,de|ta,co,ju||Parfumée et acidulée. Se congèle très bien à plat.|Tarte, coulis, macaron, confiture
+>Myrtille|RO|blue|#46548f|6-9|Une semaine au frais.|Farinées, elles ne tombent pas au fond du gâteau.
+Myrtille||cq,de|co,ta,ju||Douce et légèrement acidulée.|Muffins, pancakes, tarte, porridge
+>Mûre|RO|berry|#3c2542|7-10|1 à 2 jours au frais.|Passer le coulis au tamis pour retirer les grains.
+Mûre||co,ta|cq,de,ju||Sucrée et acidulée, pépins présents.|Gelée, crumble pomme-mûre, coulis
+>Groseille, cassis|RO|blue|#cf2a34|6-8|2 à 3 jours au frais, en grappe.|Égrapper avec une fourchette.
+Groseille rouge|#d52a32|co|ta,de,as,ju||Très acide et riche en pectine.|Gelée, tarte meringuée, sauce pour gibier
+Cassis|#34234c|co|de,ju,ta|cq|Puissant, acide et tannique.|Gelée, sorbet, coulis, crème de cassis
+Groseille à maquereau|#a9b95c|co,as|ta,cq||Grosse, translucide et acidulée.|Sauce pour le maquereau, confiture, crumble
+>Orange|AG|citrus|#f28a1e|11-5|Une semaine à température ambiante, deux au frais.|Non traitée, pour utiliser le zeste.
+Navel (de table)|#f28a1e|cq|cr,de,ap||Sans pépins, facile à éplucher et charnue.|Nature, salade à la cannelle, carpaccio
+Maltaise|#ee7a2c|cq,ju|de,cr||Demi-sanguine de Tunisie, douce et parfumée.|Nature, jus, sauce maltaise
+Valencia (à jus)|#f3982c|ju|de,as|cq|Peau fine et beaucoup de jus.|Jus, gâteau à l'orange, sauce
+Sanguine (Tarocco, Moro)|#c53a2c|ju,cr|cq,de||Chair rouge, notes de fruits rouges.|Salade de fenouil, jus, tarte
+Amère (bigarade)|#ec7e1c|co|as,mi|cq|Immangeable nature, parfaite cuite. Saison très courte en janvier-février.|Marmelade, canard à l'orange
+>Clémentine, mandarine|AG|citrus|#f2791a|10-2|Une semaine au frais, en couche aérée.|Avec ses feuilles, l'aspect des feuilles indique la fraîcheur.
+Clémentine (Corse)|#f2791a|cq|de,ju,cr,co||Sans pépins ou presque, acidulée.|Goûter, gâteau, confiture, crème
+Mandarine|#f08c22|cq|ju,co,de||Plus parfumée, avec pépins.|Nature, sorbet, marmelade
+Nadorcott, Orri (tardives)|#ee6a1c|cq,ju|cr||Très juteuses, prennent le relais en fin d'hiver.|Nature, jus, salade d'agrumes
+>Citron|AG|citrus|#f3d432|1-12|Deux semaines et plus au frais.|Le rouler sous la paume avant de le presser.
+Jaune|#f3d432|as,de|ju,co,mi||Acide et frais. Choisir non traité pour le zeste.|Tarte au citron, poisson, vinaigrette
+Vert|#86b53a|as,ju|de,ap||Plus parfumé, sans pépins ou presque.|Ceviche, guacamole, mojito, curry
+De Menton|#f5d94c|de,as|co,cr||Peu amer, zeste très parfumé, se mange même en fines tranches.|Tarte, carpaccio, confit
+Caviar|#a8b060|as|ap|co|Petites perles acidulées qui éclatent en bouche.|Huîtres, saint-jacques, tartare
+Combava|#5d9440|as||cq,ju|On utilise surtout le zeste et les feuilles, très puissants.|Rougail, curry thaï, marinade
+Yuzu|#e8cf3a|as,de|ju||Entre mandarine, citron et pamplemousse. Rare et cher, garder le zeste.|Vinaigrette, crème, poisson cru
+Cédrat|#e2d44a|co|as,de|ju|Très peu de jus, c'est l'écorce épaisse qu'on utilise.|Écorce confite, marmelade, copeaux
+Bergamote|#cfd04a|as,de|co|cq|Parfum du thé Earl Grey, jus amer et acide.|Crème, sablés, vinaigrette
+>Pomelo, pamplemousse|AG|citrus|#ee8f6a|11-5|10 jours au frais.|Il interagit avec certains médicaments : en cas de traitement, demander à son pharmacien.
+Pomelo rose ou rouge|#ee7b62|cq,cr|ju,de||Doux et juteux, peu amer.|Salade avocat-crevettes, jus, grillé au sucre
+Pomelo blanc ou jaune|#f0d56a|ju|cq,cr||Plus amer et plus acide.|Jus, salade, cocktail
+>Kumquat|AG|plum|#f2952a|11-3|Une à deux semaines au frais.|Le rouler entre les doigts, puis le manger entier avec la peau.
+Kumquat||co,cq|ap,mi,as,de||Peau sucrée, chair acide.|Confit, marmelade, canard, salade
+>Kiwi|EX|kiwi|#86ad3a|11-5|Au frais. Pour le faire mûrir : à côté d'une pomme.|Cru, il fait tourner les laitages et empêche la gélatine de prendre.
+Vert (Hayward)|#86ad3a|cq|de,ju,cr,co||Acidulé, le plus tonique.|À la cuillère, salade de fruits, smoothie, tarte minute
+Jaune (gold)|#e6c03a|cq|cr,ju,de|co|Plus sucré, peu acide, peau lisse.|Goûter des enfants, carpaccio, salsa avec poisson
+Rouge|#b8484a|cq|cr,de|co|Cœur rouge, notes de fruits rouges, saison courte.|Nature, décor de pavlova
+Kiwaï (mini-kiwi)|#7d9f3f|cq,ap|cr,de||Taille d'une grosse baie, se mange entier avec la peau. En septembre-octobre.|Nature, brochettes, décor de tarte
+>Banane|EX|banana|#f2cf3e|1-12|À température ambiante, seule.|Trop mûre : la congeler en rondelles pour un smoothie ou une glace.
+Dessert (Cavendish)|#f2cf3e|cq,de|ju,po||Douce et fondante. Très mûre, elle remplace une partie du sucre.|Banana bread, flambée, milk-shake, pancakes
+Frécinette|#ecc137|cq|po,de||Mini-banane très sucrée et parfumée.|Goûter, flambée entière, brochettes
+Rose|#b2604d|cq|de,po||Chair crème légèrement framboisée.|Nature, salade de fruits exotiques
+Plantain|#b7b04a|po,fr|va,mi,ap|cq|Toujours à cuire. Verte : salée et farineuse. Noire : sucrée.|Alloco, bananes pesées, chips
+>Ananas|EX|pine|#eeb62f|1-12|À température ambiante, puis coupé au frais 2 à 3 jours.|Il est mûr si une feuille du centre se détache facilement.
+Cayenne, Extra Sweet|#eeb62f|cq,de|gr,ju,mi,co||Juteux et sucré.|Rôti à la vanille, porc au caramel, carpaccio
+Victoria|#f0a52c|cq|de,ro,gr||Petit, le plus parfumé, cœur tendre qui se mange. Réunion et Maurice.|Nature, rôti entier, carpaccio
+Pain de sucre|#b9c45a|cq,ju|cr,gr||Reste vert à maturité, chair blanche, très peu acide.|Nature, jus, salade
+>Mangue|EX|mango|#e8853a|1-12|À température ambiante jusqu'à maturité, puis au frais.|Se fier au toucher et au parfum, pas à la couleur.
+Kent|#df7a3c|cq,cr|de,ju,ap||Sans fibres, juteuse et sucrée.|Tartare avocat-mangue, carpaccio, pavlova
+Keitt|#8fae4a|cq,cr|de,ju||Reste verte même mûre, chair ferme, peu fibreuse.|Salade thaï, carpaccio, mousse
+Amélie|#dba13f|cq,ju|de,co||Chair orange, fondante et acidulée, au printemps.|Nature, sorbet, smoothie
+Verte (non mûre)|#79a648|cr,as|mi,ap|de|Ferme et acide, utilisée comme un légume.|Som tam, achards, rougail, chutney
+>Avocat|EX|avocado|#4d6b35|10-5|À température ambiante jusqu'à maturité. Coupé : citron et film au contact.|Pour l'accélérer, l'enfermer avec une banane ou une pomme.
+Hass|#3f3b33|ap,cr|as,de,ju|mi|Peau noire et granuleuse, chair crémeuse au goût de noisette.|Guacamole, toast, houmous d'avocat, mousse choco
+Fuerte, Bacon, Ettinger|#5d8a3f|cr|ap,ju|mi|Peau lisse et verte, plus léger et moins gras.|Avocat-crevettes, salade, makis
+>Litchi|EX|plum|#cf5a5c|11-2|À température ambiante 2 jours, puis au frais.|Pour un jeune enfant, retirer le noyau et couper le fruit.
+Litchi||cq|de,ju,cr||Parfum de rose, chair translucide.|Nature, salade exotique, sorbet, crevettes
+>Fruit de la passion|EX|passion|#5f2f5e|1-12|Une semaine à température ambiante.|Fripé, il est à point.
+Violet|#5f2f5e|de,ju|cq,as||Très parfumé et acidulé.|Pavlova, coulis, cocktail, sauce saint-jacques
+Grenadille|#e39a3a|cq|de,ju||Coque orange, pulpe plus douce et sucrée.|À la cuillère, yaourt, salade de fruits
+>Papaye|EX|mango|#ec8a3c|1-12|À température ambiante, puis au frais une fois mûre.|Un filet de citron vert relève beaucoup son goût.
+Mûre (Solo)|#ee9440|cq,ju|cr,de|mi|Douce et fondante, peu acide.|Au citron vert, smoothie, avec jambon cru
+Verte|#7fa64c|cr|ga,mi|cq|Croquante, utilisée comme un légume.|Som tam, gratin, achards
+>Fruit du dragon (pitaya)|EX|dragon|#d93a78|6-12|Quelques jours au frais.|Servir bien froid avec du citron vert.
+Pitaya||cq|ju,cr,de|mi|Chair blanche ou rouge, rafraîchissante. La rouge et la jaune ont plus de goût.|Smoothie bowl, salade de fruits, carpaccio
+>Melon|EX|melon|#f09a4a|6-9|À température ambiante, puis au frais une fois mûr.|Lourd, parfumé, avec un pédoncule qui se craquelle : il est mûr.
+Charentais|#f09a4a|cq,cr|ap,so,ju||Chair orange, très parfumée.|Avec jambon cru, soupe froide à la menthe, billes
+Canari (jaune)|#f0d445|cq|cr,ju,ap||Chair blanche, juteuse et douce.|Salade de fruits, smoothie, feta-menthe
+Galia|#cfc06a|cq|cr,ap||Peau brodée, chair verte sucrée.|Nature, brochettes, salade
+Piel de sapo|#5f8444|cq|cr,ju||Peau verte, chair blanche très juteuse, bonne conservation.|Nature, carpaccio, gaspacho
+>Pastèque|EX|water|#e0404a|6-9|Entière : une semaine. Coupée : 2 jours au frais.|Une tache jaune sur la peau est un bon signe de maturité.
+Rouge|#e0404a|cq,ju|cr,ap,gr||Très désaltérante.|Salade pastèque-feta, jus, brochettes, gaspacho
+À confiture (gigérine)|#b7cf8a|co||cq|Chair verte et ferme, sans goût crue.|Confiture citron-vanille, fruits confits
+>Noix de coco|EX|coco|#7a5136|1-12|Entière : quelques semaines. Ouverte : 3 jours au frais.|La secouer : on doit entendre l'eau.
+Noix de coco||de,ap|mi,ju,cq||Chair ferme et grasse.|Rochers, curry, copeaux grillés, flan
+>Physalis|RO|plum|#f0a52e|8-12|Plusieurs semaines dans son enveloppe.|Retirer l'enveloppe et rincer, le fruit est un peu collant.
+Physalis||cq,de|ap,co,cr||Petit fruit orange acidulé dans une lanterne de papier.|Décor, trempé au chocolat, salade
+>Châtaigne, marron|SE|nut|#7b4426|10-12|Au frais, une semaine. Elle se dessèche vite.|Inciser la peau avant cuisson, sinon elle éclate.
+Châtaigne||ro,mi|so,pu,de,fa|cr|Farineuse et sucrée.|Grillées, velouté, dinde farcie, crème de marrons
+>Noix, noisette, amande|SE|nut|#b08a5a|8-12|Sèches : plusieurs mois. Fraîches : quelques jours au frais.|Les torréfier 8 minutes au four pour révéler le goût.
+Noix|#b8935f|ap,de|cr,ta,as||Fraîche en septembre-octobre : retirer la peau, elle est amère.|Salade d'endives, gâteau, pesto, fromage
+Noisette|#a56a36|de,ap|as,so||Croquante et douce.|Praliné, crumble, velouté de courge
+Amande fraîche|#a9bf7a|cq,ap|cr,de||Coque verte et veloutée, en début d'été.|Nature, salade d'été, avec abricots
+`;
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=t=>t.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const RAYONS={RA:'Racines et tubercules',CO:'Courges',SO:'Légumes du soleil',FE:'Choux, feuilles et tiges',AI:'Oignons, ail, échalotes',CS:'Cosses, maïs et champignons',HE:'Herbes et aromates',PE:'Pommes, poires et fruits d’automne',NO:'Fruits à noyau',RO:'Fruits rouges et baies',AG:'Agrumes',EX:'Fruits exotiques et melons',SE:'Fruits à coque'};
+const U={pu:'Purée',fr:'Frites',ga:'Gratin',so:'Soupe, velouté',ro:'Rôti au four',po:'Poêlé, sauté',va:'Vapeur, à l’eau',mi:'Plat mijoté',fa:'Farci',ta:'Tarte, quiche',gr:'Grillé, plancha',cr:'Cru, en salade',ap:'Apéritif',cq:'À croquer nature',de:'Dessert, gâteau',co:'Compote, confiture',ju:'Jus, smoothie',as:'Assaisonnement'};
+const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const now=new Date().getMonth()+1;
+const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const sp=t=>t?t.split(','):[];
+const FAM=[],ALL=[];
+for(const l of CATALOGUE.trim().split('\n')){
+  const c=l.split('|');
+  if(l[0]==='>'){
+    const mois=new Set;
+    for(const r of c[4].split(',')){let [a,b]=r.split('-').map(Number);b=b||a;for(let m=a;;m=m%12+1){mois.add(m);if(m===b)break}}
+    FAM.push({nom:c[0].slice(1),rayon:c[1],forme:c[2],col:c[3],mois,garde:c[5],geste:c[6],v:[]});
+  }else{
+    const f=FAM[FAM.length-1];
+    const v={f,nom:c[0],col:c[1]||f.col,ok:sp(c[2]),bof:sp(c[3]),non:sp(c[4]),car:c[5],plats:c[6].split(/, (?![^(]*\))/)};
+    f.v.push(v);ALL.push(v);
+  }
+}
+for(const v of ALL){
+  v.seul=v.f.v.length===1;v.titre=v.seul?v.f.nom:v.nom;
+  v.id=slug(v.seul?v.f.nom:v.f.nom+' '+v.nom);
+  v.n1=norm(v.f.nom+' '+v.nom);v.n2=norm(v.plats.join(' '));
+}
+
+/* dessins */
+let n=0;
+const G='#4c9a45',GD='#2f6e33';
+const P=(d,x='')=>`<path d="${d}" ${x}/>`;
+const vol=(d,hl='')=>{const k='c'+(++n);return `<clipPath id="${k}">${P(d)}</clipPath>${P(d,'fill="var(--d)"')}<g clip-path="url(#${k})">${P(d,'fill="var(--c)" transform="translate(-13 -11)"')}${hl}</g>`};
+const shine=(x,y,a,b,r=-30)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="#fff" opacity=".38" transform="rotate(${r} ${x} ${y})"/>`;
+const leaf=(x,y,r,s=1,c=G)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${P('M0 0C-20-18-18-48 0-70C18-48 20-18 0 0Z',`fill="${c}"`)}${P('M0 0C18-18 20-48 0-70Z',`fill="${GD}" opacity=".55"`)}</g>`;
+const stem=(d,w=6,c='#6b4a2b')=>P(d,`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"`);
+const dot=(x,y,r,f='var(--c)')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const ball=(x,y,r)=>dot(x,y,r,'var(--d)')+dot(x-r*.1,y-r*.1,r*.86)+dot(x-r*.35,y-r*.38,r*.2,'#ffffff99');
+const R=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('');
+const ROUND='M100 42C146 34 174 66 172 108C170 152 138 178 100 176C62 178 30 152 28 108C26 66 54 34 100 42Z';
+const SQ='M100 54C118 40 138 46 146 58C176 60 188 88 184 118C180 152 150 172 100 172C50 172 20 152 16 118C12 88 24 60 54 58C62 46 82 40 100 54Z';
+const LONG='M34 154C20 138 34 120 52 104L118 46C138 30 164 34 170 52C176 68 164 84 148 98L80 152C62 166 44 168 34 154Z';
+const D={
+tuber:()=>vol('M30 118C24 80 58 48 102 50C146 46 178 70 176 106C174 146 140 164 98 160C60 164 36 150 30 118Z',shine(76,78,26,9)+[[70,118],[118,92],[140,128],[98,142],[50,100]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="2.6" fill="#000" opacity=".28"/>`).join('')),
+root:()=>leaf(100,62,-28,.75)+leaf(100,62,28,.75)+leaf(100,62,0,.85)+vol('M72 66C80 50 120 50 128 66C136 92 116 150 100 192C84 150 64 92 72 66Z',shine(88,88,6,20,0)+[[78,90,96],[104,112,120],[86,132,98]].map(([a,y,b])=>stem(`M${a} ${y}H${b}`,2.5,'#0003')).join('')),
+bulbroot:()=>leaf(94,72,-26,.95)+leaf(106,72,26,.95)+leaf(100,72,0,.95)+vol('M100 66C148 62 170 92 160 124C152 152 118 160 106 172L100 196L94 172C82 160 48 152 40 124C30 92 52 62 100 66Z',shine(72,94,20,8)),
+squash:()=>stem('M100 56C98 42 104 32 116 26',13,'#6f7f3a')+vol(SQ,stem('M72 58C52 90 54 140 76 170',4,'#0002')+stem('M128 58C148 90 146 140 124 170',4,'#0002')+stem('M100 56V172',4,'#0002')+shine(50,88,10,22,20)),
+long:()=>vol(LONG,stem('M54 132L146 60',3,'#ffffff55')+shine(86,86,30,5,-41))+stem('M160 50L178 32',13,'#5f8a3a'),
+tomato:()=>vol(ROUND,shine(70,76,20,9))+R(5,i=>`<path d="M100 48C92 60 92 70 100 86C108 70 108 60 100 48Z" fill="${GD}" transform="rotate(${i*72-144} 100 48)"/>`)+stem('M100 48C100 36 104 30 110 24',7,GD),
+pepper:()=>stem('M100 50C98 34 104 28 116 24',12,GD)+vol('M100 52C120 38 160 44 160 82C160 120 148 170 128 176C116 180 108 170 100 170C92 170 84 180 72 176C52 170 40 120 40 82C40 44 80 38 100 52Z',stem('M100 54C92 90 94 130 100 168',5,'#0002')+shine(64,84,8,24,8)),
+bulb:()=>stem('M96 44C94 30 90 22 84 16M104 44C106 30 110 22 118 18',7,'#8aa35a')+vol('M100 36C110 62 166 74 166 120C166 156 134 174 100 174C66 174 34 156 34 120C34 74 90 62 100 36Z',stem('M98 50C64 84 62 140 88 172',3,'#0002')+stem('M102 50C136 84 138 140 112 172',3,'#0002')+shine(62,108,8,20,18))+stem('M90 176L86 186M100 176V188M110 176L114 186',3,'#b09a70'),
+artichoke:()=>stem('M100 160V192',18,'#6c8848')+vol('M100 28C150 44 170 92 154 134C144 160 120 168 100 168C80 168 56 160 46 134C30 92 50 44 100 28Z')+[[100,96],[72,112],[128,112],[100,128],[56,136],[144,136],[82,148],[118,148]].map(([x,y])=>P(`M${x-19} ${y+14}C${x-20} ${y-10} ${x-6} ${y-24} ${x} ${y-32}C${x+6} ${y-24} ${x+20} ${y-10} ${x+19} ${y+14}Z`,'fill="var(--c)" stroke="var(--d)" stroke-width="3"')).join(''),
+spear:()=>[[62,30],[100,16],[138,34]].map(([x,y])=>P(`M${x-11} 186V${y+40}C${x-13} ${y+18} ${x-4} ${y+6} ${x} ${y}C${x+4} ${y+6} ${x+13} ${y+18} ${x+11} ${y+40}V186Z`,'fill="var(--c)"')+P(`M${x} ${y}C${x+4} ${y+6} ${x+13} ${y+18} ${x+11} ${y+40}V186H${x+3}Z`,'fill="var(--d)" opacity=".7"')+R(4,i=>P(`M${x-8} ${y+34+i*26}L${x} ${y+18+i*26}L${x+8} ${y+34+i*26}Z`,'fill="var(--d)"'))).join('')+P('M44 128H156V144H44Z','fill="#e4502f"'),
+head:()=>R(7,i=>`<path d="M100 110C60 96 54 46 100 18C146 46 140 96 100 110Z" fill="var(--${i%2?'c':'d'})" transform="rotate(${i*51.4} 100 108)"/>`)+R(5,i=>`<path d="M100 108C74 98 70 70 100 54C130 70 126 98 100 108Z" fill="var(--${i%2?'l':'c'})" transform="rotate(${i*72+20} 100 108)"/>`)+dot(100,108,17,'var(--l)'),
+broc:()=>P('M80 116H120L128 184C112 192 88 192 72 184Z','fill="#b9d58c"')+P('M104 116H120L128 184C120 188 112 190 106 190Z','fill="#8db565"')+leaf(74,168,-62,.85)+leaf(126,168,62,.85)+[[50,104,28],[150,104,28],[70,72,30],[130,72,30],[100,54,32],[100,102,36]].map(([x,y,r])=>ball(x,y,r)).join(''),
+chard:()=>[[-24,.95],[24,.95],[0,1.1]].map(([r,s])=>`<g transform="rotate(${r} 100 190) translate(${100-100*s} ${190-190*s}) scale(${s})">${P('M100 122C62 124 48 92 62 66C64 40 84 26 100 18C116 26 136 40 138 66C152 92 138 124 100 122Z',`fill="${r?GD:G}"`)}${P('M93 190L97 40H103L107 190Z','fill="var(--k,var(--c))"')}${stem('M100 100L76 78M100 100L124 78M100 74L82 56M100 74L118 56',4,'var(--k,var(--c))')}</g>`).join(''),
+leaf:()=>leaf(100,186,-38,1.7,'var(--c)')+leaf(100,186,38,1.7,'var(--c)')+leaf(100,190,0,2.2,'var(--c)')+stem('M100 190V70',4,'#ffffff66'),
+herb:()=>stem('M100 192C98 140 100 90 100 40M100 160L60 120M100 150L142 112M100 110L70 76M100 104L132 70',5,GD)+[[100,52,0],[60,124,-50],[142,116,50],[70,80,-40],[132,74,40],[80,142,-75],[122,134,75]].map(([x,y,r])=>leaf(x,y,r,.68,'var(--c)')).join(''),
+endive:()=>vol('M100 14C140 50 152 130 124 180C112 190 88 190 76 180C48 130 60 50 100 14Z',stem('M100 20C84 70 84 130 92 182',4,'#0002')+stem('M114 40C124 90 120 140 112 182',4,'#0002'))+P('M100 14C112 26 122 42 128 60C112 50 106 40 100 34C94 40 88 50 72 60C78 42 88 26 100 14Z','fill="#b9cf4a"'),
+leek:()=>P('M84 100L52 22L78 30L98 92L100 14L104 92L126 28L150 24L116 100Z',`fill="${GD}"`)+P('M84 100L64 24L92 84L100 14V100Z',`fill="${G}"`)+vol('M82 96H118V166C118 180 82 180 82 166Z')+P('M82 130H118V166C118 180 82 180 82 166Z','fill="#fff" opacity=".65"')+stem('M90 178L84 192M100 178V194M110 178L116 192',3,'#cdbf95'),
+pod:()=>`<g transform="rotate(-32 100 100)">${vol('M12 100C40 66 160 66 190 96C160 138 40 138 12 100Z')}${P('M30 100C60 80 144 80 172 98C144 122 60 122 30 100Z','fill="var(--d)"')}${[56,80,104,128,150].map((x,i)=>ball(x,100,[11,14,15,14,10][i])).join('')}</g>`,
+corn:()=>vol('M100 14C130 30 136 90 128 160C116 178 84 178 72 160C64 90 70 30 100 14Z',R(8,r=>R(5,c=>`<rect x="${71+c*12}" y="${30+r*17}" width="10" height="14" rx="4" fill="#fff" opacity=".3"/>`)))+leaf(96,190,-22,1.7)+leaf(104,190,22,1.7),
+mushroom:()=>P('M80 108C84 140 76 160 72 176C86 190 114 190 128 176C124 160 116 140 120 108Z','fill="#f3e9d8"')+P('M104 108H120C116 140 124 160 128 176C120 184 112 186 104 187Z','fill="#d8c6a8"')+vol('M18 104C20 56 56 28 100 28C144 28 180 56 182 104C172 122 28 122 18 104Z',shine(66,62,24,10)),
+apple:()=>vol('M100 58C120 40 172 46 170 100C168 146 138 182 116 180C108 180 106 176 100 176C94 176 92 180 84 180C62 182 32 146 30 100C28 46 80 40 100 58Z',shine(62,84,10,24,18))+stem('M100 62C98 46 102 34 110 24',7)+leaf(106,44,62,.7),
+pear:()=>vol('M100 34C122 34 126 58 130 80C136 102 160 112 160 142C160 172 130 184 100 184C70 184 40 172 40 142C40 112 64 102 70 80C74 58 78 34 100 34Z',shine(66,132,9,22,18))+stem('M100 38C100 26 104 18 112 12',7)+leaf(106,28,66,.6),
+grape:()=>stem('M100 46V20',7)+leaf(102,40,70,.85)+[[60,62],[100,56],[140,62],[78,90],[120,90],[56,94],[144,96],[98,120],[70,122],[128,122],[86,150],[114,150],[100,174]].map(([x,y])=>ball(x,y,20)).join(''),
+fig:()=>vol('M100 22C108 22 108 46 118 64C144 84 168 108 162 142C156 174 128 182 100 182C72 182 44 174 38 142C32 108 56 84 82 64C92 46 92 22 100 22Z',[70,84,116,132].map(x=>stem(`M100 48C${x} 90 ${x} 140 100 180`,2.5,'#ffffff33')).join('')+shine(64,120,8,22,20)),
+pome:()=>P('M78 48L74 18L92 32L100 14L108 32L126 18L122 48Z','fill="var(--d)"')+vol(ROUND,shine(64,82,14,9))+P('M112 84C146 80 160 108 148 136C136 156 106 148 102 124C100 104 102 88 112 84Z','fill="#f6dcb8"')+[[122,100],[138,106],[118,118],[134,124],[126,138],[143,120]].map(([x,y])=>ball(x,y,8)).join(''),
+rhub:()=>leaf(64,78,-20,.95)+leaf(102,66,0,.95)+leaf(138,78,20,.95)+[[60,-8],[100,0],[140,8]].map(([x,r])=>`<g transform="rotate(${r} 100 190)">${P(`M${x-14} 70H${x+14}L${x+11} 190H${x-11}Z`,'fill="var(--c)"')}${P(`M${x+3} 70H${x+14}L${x+11} 190H${x+3}Z`,'fill="var(--d)"')}${stem(`M${x-6} 76V184`,2,'#ffffff77')}</g>`).join(''),
+stone:()=>vol(ROUND,stem('M100 46C70 80 68 130 96 172',5,'#0002')+shine(128,80,12,20,-20))+stem('M100 46C100 36 102 30 108 24',7)+leaf(106,36,66,.85),
+plum:()=>vol('M100 40C136 36 160 72 158 112C156 152 130 180 100 180C70 180 44 152 42 112C40 72 64 36 100 40Z',stem('M100 44C80 80 80 136 98 178',4,'#0002')+shine(68,92,10,24,14))+stem('M100 44C100 32 104 24 110 18',6)+leaf(106,32,66,.7),
+cherry:()=>stem('M62 122C70 80 96 46 124 24M138 130C142 90 136 54 124 24',5,GD)+leaf(124,28,74,.8)+ball(60,138,36)+ball(140,146,36),
+straw:()=>vol('M100 46C142 36 168 62 160 98C152 138 122 180 100 186C78 180 48 138 40 98C32 62 58 36 100 46Z',shine(64,84,8,20,16)+[[72,74],[100,74],[130,74],[58,98],[86,100],[114,100],[142,98],[74,126],[100,128],[126,126],[88,152],[112,152]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="4.4" fill="#ffe08a"/>`).join(''))+R(5,i=>leaf(100,52,-100+i*50,.55))+stem('M100 48V22',6,GD),
+berry:()=>leaf(84,54,-60,.65)+leaf(116,54,60,.65)+[[78,66],[104,60],[128,70],[60,90],[88,90],[116,92],[142,96],[66,118],[96,120],[126,120],[80,144],[110,146],[98,166]].map(([x,y])=>ball(x,y,19)).join('')+stem('M100 48V24',6,GD),
+blue:()=>leaf(100,62,-40,.8)+leaf(104,62,40,.8)+[[100,76,33],[58,118,35],[142,118,35],[100,148,35]].map(([x,y,r])=>ball(x,y,r)+P(`M${x-9} ${y-2}L${x-5} ${y+6}L${x} ${y}L${x+5} ${y+6}L${x+9} ${y-2}L${x+7} ${y+12}H${x-7}Z`,'fill="#0004"')).join(''),
+citrus:()=>leaf(66,50,-40,.8)+vol('M78 34C122 30 146 62 144 100C142 138 112 158 78 156C40 156 14 130 14 96C14 60 40 36 78 34Z',shine(48,66,18,8))+dot(130,128,56,'var(--d)')+dot(130,128,52,'#fff6dc')+R(8,i=>`<path d="M130 124L113 88C122 80 138 80 147 88Z" fill="var(--c)" transform="rotate(${i*45} 130 128)"/>`),
+kiwi:()=>vol('M70 32C112 30 134 60 132 96C130 130 104 150 70 148C36 148 14 122 16 90C16 58 38 34 70 32Z')+`<circle cx="122" cy="122" r="66" fill="#7a5a35"/>`+dot(122,122,60)+dot(122,122,40,'var(--l)')+R(16,i=>`<ellipse cx="122" cy="88" rx="3" ry="6" fill="#1d1a16" transform="rotate(${i*22.5} 122 122)"/>`)+dot(122,122,19,'#f6f3d4'),
+banana:()=>[0,18].map(r=>`<g transform="rotate(${r} 150 30)">${vol('M142 24L158 22C166 60 160 112 122 146C92 172 48 176 26 160C22 154 26 148 32 148C76 142 120 110 142 24Z',stem('M150 34C140 100 100 146 40 156',4,'#ffffff55'))}${P('M140 14H160V34H140Z','fill="#6d5a24"')}</g>`).join(''),
+pine:()=>R(7,i=>leaf(100,76,-66+i*22,.95-Math.abs(i-3)*.08))+vol('M100 64C140 64 152 96 150 130C148 168 126 188 100 188C74 188 52 168 50 130C48 96 60 64 100 64Z',R(7,i=>stem(`M${0+i*28} 60L${90+i*28} 190M${200-i*28} 60L${110-i*28} 190`,2.5,'#7a4a1288'))),
+mango:()=>vol('M128 34C168 44 180 92 158 132C138 170 88 184 54 160C22 136 28 92 60 70C86 52 98 28 128 34Z',shine(74,96,26,9,-38))+stem('M130 36C130 26 134 20 140 14',6)+leaf(138,26,70,.7),
+avocado:()=>vol('M100 18C126 18 132 48 142 78C152 100 166 112 162 142C158 172 130 186 100 186C70 186 42 172 38 142C34 112 48 100 58 78C68 48 74 18 100 18Z')+P('M100 32C118 32 122 58 131 84C140 104 152 116 149 140C145 164 124 174 100 174C76 174 55 164 51 140C48 116 60 104 69 84C78 58 82 32 100 32Z','fill="#e8e59a"')+dot(102,132,29,'#5b3518')+dot(99,129,25,'#8a5429')+shine(90,120,8,5),
+passion:()=>vol(ROUND)+dot(108,116,50,'#f5e6da')+dot(108,116,42,'#efa81f')+R(9,i=>`<ellipse cx="108" cy="92" rx="5" ry="9" fill="#2a1d1a" transform="rotate(${i*40} 108 116)"/>`),
+dragon:()=>[[40,90,-70],[160,90,70],[60,54,-35],[140,54,35],[100,44,0],[44,130,-110],[156,130,110]].map(([x,y,r])=>leaf(x,y,r,.6,'#8cc152')).join('')+vol('M100 34C146 34 168 74 164 114C160 156 130 182 100 182C70 182 40 156 36 114C32 74 54 34 100 34Z')+P('M108 62C140 62 152 92 148 120C144 148 126 164 108 164C86 164 74 142 74 114C74 84 88 62 108 62Z','fill="#fff"')+[[100,84],[122,80],[132,102],[112,102],[92,108],[128,126],[106,126],[90,132],[116,146],[100,148]].map(([x,y])=>dot(x,y,3.4,'#222')).join(''),
+melon:()=>vol('M100 34C146 34 178 64 178 106C178 148 146 174 100 174C54 174 22 148 22 106C22 64 54 34 100 34Z',[44,72,128,156].map(x=>stem(`M100 34C${x} 70 ${x} 138 100 174`,5,'#0002')).join(''))+P('M40 150C60 110 130 92 188 104C186 150 150 186 104 188C74 188 48 174 40 150Z','fill="#dfe3ae"')+P('M50 148C70 118 130 102 180 112C176 148 144 178 104 180C78 180 58 168 50 148Z','fill="var(--c)"')+P('M84 144C104 126 136 120 158 126C146 144 118 156 92 154Z','fill="var(--l)"'),
+water:()=>P('M12 78C40 160 160 160 188 78L176 70H24Z','fill="#2f7a3c"')+P('M22 74C48 146 152 146 178 74Z','fill="#e9f3d2"')+P('M30 70C54 134 146 134 170 70Z','fill="var(--c)"')+[[62,86],[88,94],[114,94],[140,86],[76,110],[101,116],[126,110]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4" ry="7" fill="#221a1a"/>`).join(''),
+coco:()=>vol(ROUND,[60,90,120].map(x=>stem(`M${x} 40C${x-16} 90 ${x-10} 140 ${x} 178`,3,'#0003')).join(''))+`<ellipse cx="116" cy="124" rx="56" ry="46" fill="#4a2f1f"/><ellipse cx="116" cy="124" rx="50" ry="40" fill="#fff"/><ellipse cx="118" cy="128" rx="35" ry="26" fill="#dfe6e2"/>`,
+nut:()=>vol('M100 28C112 50 168 72 166 118C164 154 136 172 100 172C64 172 36 154 34 118C32 72 88 50 100 28Z',shine(66,100,9,26,24)+stem('M112 52C136 80 142 120 134 160',3,'#0002'))+P('M42 138C70 124 130 124 158 138C146 164 124 172 100 172C76 172 54 164 42 138Z','fill="#e2c79b"')
+};
+const dessin=(forme,col)=>`<svg viewBox="0 0 200 200" aria-hidden="true" style="--c:${col};--d:color-mix(in srgb,${col},#1c1030 24%);--l:color-mix(in srgb,${col},#fff 45%)${forme==='chard'&&col==='#4b8c3d'?';--k:#f4f3e3':''}">${D[forme]()}</svg>`;
+
+/* liste */
+$('u').insertAdjacentHTML('beforeend',Object.entries(U).map(([k,t])=>`<option value="${k}">${t}</option>`).join(''));
+let cur=ALL[0];
+const ligne=(v,titre,sous,f)=>`<button type="button" class="it" data-id="${v.id}" ${f?'data-f="1"':''}>${dessin(v.f.forme,f?v.f.col:v.col)}<span><b>${titre}</b>${sous?`<small>${sous}</small>`:''}</span></button>`;
+function marque(){for(const b of $('list').querySelectorAll('.it'))b.setAttribute('aria-current',b.dataset.id===cur.id||!!(b.dataset.f&&cur.f.v[0].id===b.dataset.id))}
+function liste(){
+  const mots=norm($('q').value).split(/\s+/).filter(Boolean).map(m=>m.length>3?m.replace(/[sx]$/,''):m),u=$('u').value,s=$('s').checked;
+  const dansSaison=f=>!s||f.mois.has(now);
+  let h='';
+  if(!mots.length&&!u){
+    for(const [k,t] of Object.entries(RAYONS)){
+      const fs=FAM.filter(f=>f.rayon===k&&dansSaison(f));
+      if(fs.length)h+=`<h2>${t}</h2>`+fs.map(f=>ligne(f.v[0],f.nom,f.v.length>1?f.v.length+' variétés':'',1)).join('');
+    }
+  }else{
+    let r=ALL.filter(v=>dansSaison(v.f)&&(!u||v.ok.includes(u)||v.bof.includes(u)));
+    const debut=(t,m)=>(' '+t.replace(/[^a-z0-9]+/g,' ')).includes(' '+m);
+    let noms=r.filter(v=>mots.every(m=>debut(v.n1,m)));
+    const plats=mots.length?r.filter(v=>!noms.includes(v)&&mots.every(m=>debut(v.n2,m))):[];
+    const bloc=(t,a)=>a.length?`<h2>${t}</h2>`+a.map(v=>ligne(v,v.titre,v.seul?'':v.f.nom)).join(''):'';
+    if(u)h=bloc('Idéal : '+U[u].toLowerCase(),noms.filter(v=>v.ok.includes(u)))+bloc('Ça marche aussi',noms.filter(v=>v.bof.includes(u)));
+    else h=bloc(noms.length+(noms.length>1?' résultats':' résultat'),noms);
+    h+=bloc('Cité dans les idées de plats',plats);
+  }
+  $('list').innerHTML=h||'<p class="none">Aucun produit trouvé. Essayez un nom plus court ou retirez un filtre.</p>';
+  $('list').scrollTop=0;marque();
+}
+
+/* fiche */
+const noms=a=>a.map(k=>U[k]).join(' · ');
+const bas=a=>a.map(k=>U[k].toLowerCase()).join(' ; ');
+function message(v){
+  return `${v.seul?'':v.f.nom+' : '}${v.titre}\n${v.car}\nIdéal pour : ${bas(v.ok)}.\nIdées : ${v.plats.join(', ')}.${v.non.length?`\nÀ éviter : ${bas(v.non)}.`:''}\nBon à savoir : ${v.f.geste}\nConservation : ${v.f.garde}`;
+}
+function fiche(){
+  const v=cur,f=v.f;
+  $('hero').style.setProperty('--f',`color-mix(in srgb,${v.col} 34%,#fff)`);
+  $('hero').innerHTML=`<div>${v.seul?'':`<p class="fam">${f.nom}</p>`}<h2>${v.titre}</h2><p>${v.car}</p></div>${dessin(f.forme,v.col)}`;
+  const cles=Object.keys(U).filter(k=>f.v.some(x=>x.ok.includes(k)));
+  $('body').innerHTML=
+  (v.seul?'':`<div class="vs" role="group" aria-label="Variétés">${f.v.map(x=>`<button type="button" data-id="${x.id}" aria-pressed="${x===v}">${x.nom}</button>`).join('')}</div>`)+
+  `<section><h3>Idéal pour</h3><ul class="best">${v.ok.map(k=>`<li>${U[k]}</li>`).join('')}</ul><dl class="oth">${v.bof.length?`<div><dt>Possible</dt><dd>${noms(v.bof)}</dd></div>`:''}${v.non.length?`<div class="no"><dt>À éviter</dt><dd>${noms(v.non)}</dd></div>`:''}</dl></section>
+  <div class="two"><section><h3>Idées de plats</h3><ul>${v.plats.map(p=>`<li>${p[0].toUpperCase()+p.slice(1)}</li>`).join('')}</ul></section>
+  <section><h3>Bon geste</h3><p>${f.geste}</p></section>
+  <section><h3>Conservation</h3><p>${f.garde}</p></section>
+  <section><h3>${f.mois.size===12?'Disponible toute l’année':'Saison'}</h3><div id="yr" role="img" aria-label="Mois : ${M.filter((_,i)=>f.mois.has(i+1)).join(', ')}">${M.map((m,i)=>`<span class="${f.mois.has(i+1)?'on':''}${i+1===now?' now':''}">${m[0].toUpperCase()}</span>`).join('')}</div></section></div>`+
+  (v.seul?'':`<section class="mini"><h3>Quelle variété pour quel usage ?</h3>${cles.map(k=>`<div><strong>${U[k]}</strong><span>${f.v.filter(x=>x.ok.includes(k)).map(x=>`<button type="button" data-id="${x.id}">${x.nom}</button>`).join('')}</span></div>`).join('')}</section>`)+
+  `<section><h3>Réponse à envoyer au client</h3><p id="msg">${esc(message(v))}</p><button type="button" id="cp">Copier la réponse</button></section>
+  <p class="src">Saisons indicatives. Les variétés vendues changent selon les arrivages.</p>`;
+  marque();
+}
+function ouvre(id,bouge){
+  const v=ALL.find(x=>x.id===id);
+  $('app').classList.toggle('fiche',!!v);
+  if(!v){marque();return}
+  cur=v;fiche();$('main').scrollTop=0;
+  if(bouge&&innerWidth<=640)scrollTo(0,0);
+}
+let pos=0;
+addEventListener('click',e=>{
+  const b=e.target.closest('[data-id]');
+  if(b){
+    const depuisListe=!!b.closest('#list');if(depuisListe)pos=scrollY;
+    if(location.hash==='#'+b.dataset.id)ouvre(b.dataset.id,1);else location.hash=b.dataset.id;
+    return;
+  }
+  if(e.target.closest('#back')){$('app').classList.remove('fiche');scrollTo(0,pos);return}
+  if(e.target.closest('#cp')){
+    const c=$('cp'),dit=t=>{c.textContent=t;setTimeout(()=>{c.textContent='Copier la réponse'},2000)};
+    const rate=()=>{getSelection().selectAllChildren($('msg'));dit('Texte sélectionné, à copier')};
+    try{navigator.clipboard.writeText(message(cur)).then(()=>dit('Copié'),rate)}catch{rate()}
+  }
+});
+addEventListener('hashchange',()=>ouvre(location.hash.slice(1),1));
+for(const i of['q','u','s'])$(i).addEventListener('input',liste);
+addEventListener('claude:export',e=>e.detail.setRows('#list',ALL.map(v=>({Famille:v.f.nom,Variété:v.titre,Idéal:noms(v.ok),Possible:noms(v.bof),'À éviter':noms(v.non),Caractère:v.car,Plats:v.plats.join(', '),Conservation:v.f.garde}))));
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({q:$('q').value,u:$('u').value,s:$('s').checked,id:cur.id,f:$('app').classList.contains('fiche')}));
+const start=d=>{
+  if(d?.id){$('q').value=d.q||'';$('u').value=d.u||'';$('s').checked=!!d.s;cur=ALL.find(v=>v.id===d.id)||cur}
+  fiche();liste();
+  const h=location.hash.slice(1);if(h)ouvre(h);else if(d?.f)$('app').classList.add('fiche');
+};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
