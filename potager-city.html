@@ -23,6 +23,11 @@ button{cursor:pointer}
 #tools h1{font-size:26px;font-weight:800}
 #tools label{font-size:14px;display:grid;gap:4px}
 #tools input[type=search],#tools select{width:100%;height:44px;border:0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:#17251b;color-scheme:light}
+#t{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#t legend{font-size:14px;padding:0;margin-bottom:4px}
+#t label{position:relative;display:block}#t input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#t span{display:grid;place-items:center;min-height:44px;border-radius:10px;background:#174726;font-size:15px}
+#t input:checked+span{background:#f4c430;color:#17251b;font-weight:600}#t input:focus-visible+span{outline:3px solid #fff;outline-offset:1px}
 #tools .ck{display:flex;align-items:center;gap:10px;min-height:44px;margin-block:-6px;font-size:15px}
 #tools input[type=checkbox]{width:22px;height:22px;accent-color:#f4c430;color-scheme:light}
 #list{overflow-y:auto;flex:1;padding:4px 8px 32px}
@@ -78,6 +83,7 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 <div id="tools">
 <h1>Potager City</h1>
 <label for="q">Produit ou variété<input type="search" id="q" placeholder="Bintje, blette, kiwi…" autocomplete="off"></label>
+<fieldset id="t"><legend>Fruit ou légume ?</legend><label><input type="radio" name="t" id="t0" value="" checked><span>Tous</span></label><label><input type="radio" name="t" id="t1" value="Fruit"><span>Fruits</span></label><label><input type="radio" name="t" id="t2" value="Légume"><span>Légumes</span></label></fieldset>
 <label for="u">Pour en faire quoi ?<select id="u"><option value="">Tous les usages</option></select></label>
 <label class="ck" for="s"><input type="checkbox" id="s">De saison ce mois-ci</label>
 </div>
@@ -503,6 +509,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=t=>t.toLowerCase().replace(/œ/g,'oe').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const RAYONS={RA:'Racines et tubercules',CO:'Courges',SO:'Légumes du soleil',FE:'Choux, feuilles et tiges',AI:'Oignons, ail, échalotes',CS:'Cosses, maïs et champignons',HE:'Herbes et aromates',PE:'Pommes, poires et fruits d’automne',NO:'Fruits à noyau',RO:'Fruits rouges et baies',AG:'Agrumes',EX:'Fruits exotiques et melons',SE:'Fruits à coque'};
 const U={pu:'Purée',fr:'Frites',ga:'Gratin',so:'Soupe, velouté',ro:'Rôti au four',po:'Poêlé, sauté',va:'Vapeur, à l’eau',mi:'Plat mijoté',fa:'Farci',ta:'Tarte, quiche',gr:'Grillé, plancha',cr:'Cru, en salade',ap:'Apéritif',cq:'À croquer nature',de:'Dessert, gâteau',co:'Compote, confiture',ju:'Jus, smoothie',as:'Assaisonnement'};
+const FRUITS=new Set(['PE','NO','RO','AG','EX','SE']);
 const M=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 const now=new Date().getMonth()+1;
 const slug=t=>norm(t).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -513,7 +520,7 @@ for(const l of CATALOGUE.trim().split('\n')){
   if(l[0]==='>'){
     const mois=new Set;
     for(const r of c[4].split(',')){let [a,b]=r.split('-').map(Number);b=b||a;for(let m=a;;m=m%12+1){mois.add(m);if(m===b)break}}
-    FAM.push({nom:c[0].slice(1),rayon:c[1],forme:c[2],col:c[3],mois,garde:c[5],geste:c[6],v:[]});
+    FAM.push({type:FRUITS.has(c[1])?'Fruit':'Légume',nom:c[0].slice(1),rayon:c[1],forme:c[2],col:c[3],mois,garde:c[5],geste:c[6],v:[]});
   }else{
     const f=FAM[FAM.length-1];
     const v={f,nom:c[0],col:c[1]||f.col,ok:sp(c[2]),bof:sp(c[3]),non:sp(c[4]),car:c[5],plats:c[6].split(/, (?![^(]*\))/)};
@@ -593,24 +600,27 @@ $('u').insertAdjacentHTML('beforeend',Object.entries(U).map(([k,t])=>`<option va
 let cur=ALL[0];
 const ligne=(v,titre,sous,f)=>`<button type="button" class="it" data-id="${v.id}" ${f?'data-f="1"':''}>${dessin(v.f.forme,f?v.f.col:v.col)}<span><b>${titre}</b>${sous?`<small>${sous}</small>`:''}</span></button>`;
 function marque(){for(const b of $('list').querySelectorAll('.it'))b.setAttribute('aria-current',b.dataset.id===cur.id||!!(b.dataset.f&&cur.f.v[0].id===b.dataset.id))}
+const type=()=>document.querySelector('#t input:checked').value;
 function liste(){
-  const mots=norm($('q').value).split(/\s+/).filter(Boolean).map(m=>m.length>3?m.replace(/[sx]$/,''):m),u=$('u').value,s=$('s').checked;
-  const dansSaison=f=>!s||f.mois.has(now);
+  const mots=norm($('q').value).split(/\s+/).filter(Boolean).map(m=>m.length>3?m.replace(/[sx]$/,''):m),u=$('u').value,s=$('s').checked,t=type();
+  const garde=f=>(!s||f.mois.has(now))&&(!t||f.type===t);
   let h='';
   if(!mots.length&&!u){
     for(const [k,t] of Object.entries(RAYONS)){
-      const fs=FAM.filter(f=>f.rayon===k&&dansSaison(f));
+      const fs=FAM.filter(f=>f.rayon===k&&garde(f));
       if(fs.length)h+=`<h2>${t}</h2>`+fs.map(f=>ligne(f.v[0],f.nom,f.v.length>1?f.v.length+' variétés':'',1)).join('');
     }
   }else{
-    let r=ALL.filter(v=>dansSaison(v.f)&&(!u||v.ok.includes(u)||v.bof.includes(u)));
+    let r=ALL.filter(v=>garde(v.f)&&(!u||v.ok.includes(u)||v.bof.includes(u)));
     const debut=(t,m)=>(' '+t.replace(/[^a-z0-9]+/g,' ')).includes(' '+m);
     let noms=r.filter(v=>mots.every(m=>debut(v.n1,m)));
     const plats=mots.length?r.filter(v=>!noms.includes(v)&&mots.every(m=>debut(v.n2,m))):[];
-    const bloc=(t,a)=>a.length?`<h2>${t}</h2>`+a.map(v=>ligne(v,v.titre,v.seul?'':v.f.nom)).join(''):'';
-    if(u)h=bloc('Idéal : '+U[u].toLowerCase(),noms.filter(v=>v.ok.includes(u)))+bloc('Ça marche aussi',noms.filter(v=>v.bof.includes(u)));
-    else h=bloc(noms.length+(noms.length>1?' résultats':' résultat'),noms);
-    h+=bloc('Cité dans les idées de plats',plats);
+    const lignes=a=>a.map(v=>ligne(v,v.titre,v.seul?'':v.f.nom)).join('');
+    /* fruits et légumes toujours dans deux groupes séparés */
+    const bloc=(titre,a)=>['Fruit','Légume'].map(k=>{const g=a.filter(v=>v.f.type===k);return g.length?`<h2>${k}s · ${titre}</h2>`+lignes(g):''}).join('');
+    if(u)h=bloc('idéal : '+U[u].toLowerCase(),noms.filter(v=>v.ok.includes(u)))+bloc('ça marche aussi',noms.filter(v=>v.bof.includes(u)));
+    else h=bloc('résultats',noms);
+    h+=bloc('cités dans les idées de plats',plats);
   }
   $('list').innerHTML=h||'<p class="none">Aucun produit trouvé. Essayez un nom plus court ou retirez un filtre.</p>';
   $('list').scrollTop=0;marque();
@@ -625,7 +635,7 @@ function message(v){
 function fiche(){
   const v=cur,f=v.f;
   $('hero').style.setProperty('--f',`color-mix(in srgb,${v.col} 34%,#fff)`);
-  $('hero').innerHTML=`<div>${v.seul?'':`<p class="fam">${f.nom}</p>`}<h2>${v.titre}</h2><p>${v.car}</p></div>${dessin(f.forme,v.col)}`;
+  $('hero').innerHTML=`<div><p class="fam">${f.type}${v.seul?'':' · '+f.nom}</p><h2>${v.titre}</h2><p>${v.car}</p></div>${dessin(f.forme,v.col)}`;
   const cles=Object.keys(U).filter(k=>f.v.some(x=>x.ok.includes(k)));
   $('body').innerHTML=
   (v.seul?'':`<div class="vs" role="group" aria-label="Variétés">${f.v.map(x=>`<button type="button" data-id="${x.id}" aria-pressed="${x===v}">${x.nom}</button>`).join('')}</div>`)+
@@ -662,12 +672,12 @@ addEventListener('click',e=>{
   }
 });
 addEventListener('hashchange',()=>ouvre(location.hash.slice(1),1));
-for(const i of['q','u','s'])$(i).addEventListener('input',liste);
-addEventListener('claude:export',e=>e.detail.setRows('#list',ALL.map(v=>({Famille:v.f.nom,Variété:v.titre,Idéal:noms(v.ok),Possible:noms(v.bof),'À éviter':noms(v.non),Caractère:v.car,Plats:v.plats.join(', '),Conservation:v.f.garde}))));
+for(const i of['q','t','u','s'])$(i).addEventListener('input',liste);
+addEventListener('claude:export',e=>e.detail.setRows('#list',ALL.map(v=>({Type:v.f.type,Famille:v.f.nom,Variété:v.titre,Idéal:noms(v.ok),Possible:noms(v.bof),'À éviter':noms(v.non),Caractère:v.car,Plats:v.plats.join(', '),Conservation:v.f.garde}))));
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({q:$('q').value,u:$('u').value,s:$('s').checked,id:cur.id,f:$('app').classList.contains('fiche')}));
+hot?.snapshot?.(()=>({t:type(),q:$('q').value,u:$('u').value,s:$('s').checked,id:cur.id,f:$('app').classList.contains('fiche')}));
 const start=d=>{
-  if(d?.id){$('q').value=d.q||'';$('u').value=d.u||'';$('s').checked=!!d.s;cur=ALL.find(v=>v.id===d.id)||cur}
+  if(d?.id){$('q').value=d.q||'';$('u').value=d.u||'';$('s').checked=!!d.s;for(const x of document.getElementsByName('t'))x.checked=x.value===(d.t||'');cur=ALL.find(v=>v.id===d.id)||cur}
   fiche();liste();
   const h=location.hash.slice(1);if(h)ouvre(h);else if(d?.f)$('app').classList.add('fiche');
 };
