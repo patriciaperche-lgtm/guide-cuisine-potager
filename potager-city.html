@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Potager City</title>
 <meta name="claude:search" content="Guide de cuisine des fruits et légumes, en français. On cherche un produit ou une variété (pomme de terre Bintje, kiwi jaune, blette) et la fiche indique les usages idéaux, possibles ou à éviter, la préparation, l'aspect, le goût, les bienfaits, des idées de plats, la conservation et un texte à copier. On peut aussi partir d'un plat, comme une purée ou un gratin, pour trouver la bonne variété. Grandes illustrations colorées de produits.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121a14);--ink:light-dark(#17251b,#eef3ea);--soft:light-dark(#56655a,#a9b7ab);--line:light-dark(#dbe3d9,#2c3a2f);--leaf:light-dark(#1d5a33,#8fd08f);--onleaf:light-dark(#fff,#0f2015);--pale:light-dark(#edf4e6,#1c2a20);--no:light-dark(#b3271e,#ff9c8f)}
@@ -69,6 +70,21 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 .peau.retirer{background:#b3271e;color:#fff}.peau.garder{background:#1d5a33;color:#fff}
 .pt{margin:0;max-width:68ch}
 .sante{margin:0;background:var(--pale);padding:16px 18px;border-radius:12px;max-width:75ch}
+.rc{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;max-width:75ch}
+.rc summary{cursor:pointer;padding:14px 18px;font-weight:600;overflow-wrap:anywhere}.rc summary small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.rc>div{padding:0 18px 18px;overflow-wrap:anywhere}.rc h4{margin:12px 0 4px;font-size:16px}.rc ul,.rc ol{margin:0;padding-left:22px}.rc li{margin-bottom:4px}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.bt{min-height:44px;border:1px solid var(--line);border-radius:12px;background:none;padding:8px 18px;font-weight:600}.bt:hover{background:var(--pale)}
+.bt.ok{background:#f4c430;color:#17251b;border-color:#f4c430}.bt.no{color:var(--no)}.bt:disabled{opacity:.6;cursor:default}
+#dlg{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:22px clamp(16px,4vw,28px)}
+#dlg::backdrop{background:#0009}
+#rf{display:grid;gap:14px}#rf h3{margin:0}#rf p{margin:0}
+#rf label{display:grid;gap:4px;font-weight:600}#rf label small{font-weight:400;color:var(--soft);font-size:14px}
+#rf input:not([type=checkbox]),#rf select,#rf textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:10px;padding:10px 12px;min-height:46px}
+#rf textarea{resize:vertical;line-height:1.45}
+#rf .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#rf .ck{display:flex;align-items:center;gap:10px;font-weight:400;min-height:44px}#rf .ck input{width:22px;height:22px;flex:none}
+#rerr{color:var(--no);font-weight:600}
 .src{font-size:14px;color:var(--soft);margin:0;max-width:68ch}
 @media(max-width:900px){.mini>div{grid-template-columns:1fr;gap:6px}.mini strong{padding:0}}
 @media(max-width:640px){
@@ -98,6 +114,19 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 <div class="body" id="body"></div>
 </main>
 </div>
+<dialog id="dlg" aria-labelledby="rt"><form id="rf" novalidate>
+<h3 id="rt">Ajouter une recette</h3>
+<label>Titre<input name="titre" maxlength="120" autocomplete="off"></label>
+<label id="rpour">Pour quel produit ?<select name="cible"></select></label>
+<div class="duo"><label>Temps<input name="temps" maxlength="40" placeholder="45 min" autocomplete="off"></label><label>Pour combien ?<input name="personnes" maxlength="40" placeholder="4 personnes" autocomplete="off"></label></div>
+<label>Ingrédients <small>Un par ligne</small><textarea name="ingredients" rows="6" maxlength="4000"></textarea></label>
+<label>Étapes <small>Une par ligne, sans numéro</small><textarea name="etapes" rows="7" maxlength="8000"></textarea></label>
+<label>Code d’équipe<input type="password" name="code" autocomplete="off"></label>
+<label class="ck"><input type="checkbox" name="garder">Retenir le code sur cet appareil (pas sur un appareil partagé)</label>
+<p class="src">La recette sera visible par toutes les personnes qui ont le lien. N’y mettez aucune information sur un client.</p>
+<p id="rerr" role="alert"></p>
+<div class="act"><button type="submit" class="bt ok" id="rok">Enregistrer</button><button type="button" class="bt" id="rnon">Annuler</button><button type="button" class="bt no" id="rsup">Supprimer la recette</button></div>
+</form></dialog>
 <script>
 /* CATALOGUE : une ligne par produit, facile à compléter.
    Ligne famille  : >Nom|rayon|dessin|couleur|mois de saison|conservation|bon geste|bienfaits|préparation
@@ -507,6 +536,10 @@ Amande fraîche|#a9bf7a|cq,ap|cr,de||Coque verte et veloutée, en début d'été
 `;
 </script>
 <script>
+/* Adresse du tableau Google des recettes. Vide = rubrique Recettes masquée. */
+const RECETTES_URL='https://script.google.com/macros/s/AKfycbwws75PppHkVj8vcbbdkuQQlnSrHzTB0rSwlYQ6gwPeOnQW5T1f8B6Fr163-TOKPfX8lA/exec';
+</script>
+<script>
 {
 const $=i=>document.getElementById(i);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -650,6 +683,7 @@ function fiche(){
   ${pr?`<section><h3>Préparation</h3>${pr.peau?`<p class="peau ${pr.cle}">${pr.peau}</p>`:''}<p class="pt">${pr.texte}</p></section>`:''}
   <div class="two"><section><h3>Aspect</h3><p>${v.aspect}</p></section><section><h3>Goût</h3><p>${v.gout}</p></section></div>
   <section><h3>Bienfaits sur la santé</h3><p class="sante">${f.bien}</p></section>
+  ${RECETTES_URL?'<section id="rec"></section>':''}
   <div class="two"><section><h3>Idées de plats</h3><ul>${v.plats.map(p=>`<li>${p[0].toUpperCase()+p.slice(1)}</li>`).join('')}</ul></section>
   <section><h3>Bon geste</h3><p>${f.geste}</p></section>
   <section><h3>Conservation</h3><p>${f.garde}</p></section>
@@ -657,8 +691,105 @@ function fiche(){
   (v.seul?'':`<section class="mini"><h3>Quelle variété pour quel usage ?</h3>${cles.map(k=>`<div><strong>${U[k]}</strong><span>${f.v.filter(x=>x.ok.includes(k)).map(x=>`<button type="button" data-id="${x.id}">${x.nom}</button>`).join('')}</span></div>`).join('')}</section>`)+
   `<section><h3>Réponse à envoyer au client</h3><p id="msg">${esc(message(v))}</p><button type="button" id="cp">Copier la réponse</button></section>
   <p class="src">Saisons indicatives. Les variétés vendues changent selon les arrivages. Les bienfaits sont des repères nutritionnels généraux et ne remplacent pas un avis médical.</p>`;
-  marque();
+  recettes();marque();
 }
+
+/* recettes : lues et enregistrées dans le tableau Google de l'équipe */
+let RC=null,rcErr=false,edit=null,avant='',envoi=false;
+const CLE='potager-code';
+const coffre={lit(){try{return localStorage.getItem(CLE)||''}catch{return''}},met(x){try{x?localStorage.setItem(CLE,x):localStorage.removeItem(CLE)}catch{}}};
+let codeVu=coffre.lit();
+const lignesDe=t=>String(t).split('\n').map(x=>x.trim()).filter(Boolean);
+const fam=v=>'famille:'+slug(v.f.nom);
+const pour=v=>RC.filter(r=>r.cible===v.id||r.cible===fam(v)).sort((a,b)=>a.titre.localeCompare(b.titre,'fr'));
+async function google(corps){
+  const c=new AbortController,t=setTimeout(()=>c.abort(),30000);
+  try{
+    const r=await fetch(RECETTES_URL,{...(corps?{method:'POST',body:JSON.stringify(corps)}:{}),credentials:'omit',referrerPolicy:'no-referrer',signal:c.signal});
+    if(!r.ok)throw Error();
+    const j=await r.json();if(!j.ok&&!j.erreur)throw Error();
+    return j;
+  }finally{clearTimeout(t)}
+}
+async function charge(){
+  if(!RECETTES_URL)return;
+  rcErr=false;recettes();
+  try{const j=await google();if(!j.ok)throw Error();RC=j.recettes}catch{rcErr=!RC}
+  recettes();
+}
+function recettes(){
+  const z=$('rec');if(!z)return;
+  const v=cur,ouvertes=new Set([...z.querySelectorAll('details[open]')].map(d=>d.dataset.r));
+  let h='<h3>Recettes</h3>';
+  if(rcErr)h+='<p>Les recettes n’ont pas pu être chargées.</p><div class="act"><button type="button" class="bt" data-rc="charge">Réessayer</button></div>';
+  else if(!RC)h+='<p>Chargement des recettes…</p>';
+  else{
+    const l=pour(v);
+    h+=l.map(r=>{
+      const info=[r.temps,r.personnes,!v.seul&&r.cible===fam(v)?'toutes les variétés':''].filter(Boolean).join(' · ');
+      return `<details class="rc" data-r="${esc(r.id)}"${ouvertes.has(r.id)?' open':''}><summary>${esc(r.titre)}${info?`<small>${esc(info)}</small>`:''}</summary><div><h4>Ingrédients</h4><ul>${lignesDe(r.ingredients).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Étapes</h4><ol>${lignesDe(r.etapes).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="act"><button type="button" class="bt ok" data-rc="copie">Copier la recette</button><button type="button" class="bt" data-rc="modif">Modifier</button></div></div></details>`}).join('')||'<p>Pas encore de recette pour ce produit.</p>';
+    h+='<div class="act"><button type="button" class="bt" data-rc="ajout">Ajouter une recette</button></div>';
+  }
+  z.innerHTML=h;
+}
+const R$=()=>$('rf').elements;
+const etat=()=>['titre','cible','temps','personnes','ingredients','etapes'].map(k=>R$()[k].value).join('\u0001');
+function saisie(r){
+  const v=cur,e=R$();
+  edit=r?{id:r.id,maj:r.maj}:{id:crypto.randomUUID(),maj:''};
+  $('rt').textContent=r?'Modifier la recette':'Ajouter une recette';
+  e.cible.innerHTML=(v.seul?'':`<option value="${v.id}">${v.f.nom} : ${v.titre}</option>`)+`<option value="${fam(v)}">${v.seul?v.titre:v.f.nom+' : toutes les variétés'}</option>`;
+  $('rpour').hidden=v.seul;
+  for(const k of['titre','temps','personnes','ingredients','etapes'])e[k].value=r?r[k]:'';
+  if(r)e.cible.value=r.cible;
+  if(e.cible.selectedIndex<0)e.cible.selectedIndex=0;
+  e.code.value=codeVu;e.garder.checked=!!coffre.lit();
+  $('rsup').hidden=!r;$('rerr').textContent='';avant=etat();
+  $('dlg').showModal();$('dlg').scrollTop=0;e.titre.focus();
+}
+function ferme(){if(!envoi&&(etat()===avant||confirm('Fermer sans enregistrer ?')))$('dlg').close()}
+async function envoie(corps){
+  const e=R$(),dit=t=>{$('rerr').textContent=t;$('rerr').scrollIntoView({block:'nearest'})};
+  if(envoi)return;
+  if(!e.code.value.trim()){dit('Entrez le code d’équipe.');e.code.focus();return}
+  envoi=true;for(const b of['rok','rnon','rsup'])$(b).disabled=true;
+  $('rok').textContent='Enregistrement…';dit('');
+  try{
+    const j=await google({...corps,code:e.code.value.trim()});
+    if(j.ok){
+      codeVu=e.code.value.trim();coffre.met(e.garder.checked?codeVu:'');
+      RC=j.recettes;rcErr=false;$('dlg').close();recettes();
+    }else{if(j.code){codeVu='';coffre.met('')}dit(j.erreur)}
+  }catch{dit('Pas de réponse de Google. Votre texte est toujours là : vérifiez la connexion et réessayez.')}
+  envoi=false;for(const b of['rok','rnon','rsup'])$(b).disabled=false;
+  $('rok').textContent='Enregistrer';
+}
+$('rf').addEventListener('submit',ev=>{
+  ev.preventDefault();const e=R$();
+  for(const[k,t]of[['titre','Il manque le titre.'],['ingredients','Il manque les ingrédients.'],['etapes','Il manque les étapes.']])
+    if(!e[k].value.trim()){$('rerr').textContent=t;e[k].focus();return}
+  const o=e.cible.selectedOptions[0];
+  const r={...edit,cible:o.value,produit:o.textContent};
+  for(const k of['titre','temps','personnes','ingredients','etapes'])r[k]=e[k].value;
+  envoie({action:'enregistrer',recette:r});
+});
+$('rnon').addEventListener('click',ferme);
+$('dlg').addEventListener('cancel',ev=>{ev.preventDefault();ferme()});
+$('rsup').addEventListener('click',()=>{if(confirm('Supprimer cette recette pour tout le monde ?'))envoie({action:'supprimer',id:edit.id,maj:edit.maj})});
+addEventListener('beforeunload',ev=>{if($('dlg').open&&etat()!==avant)ev.preventDefault()});
+const texteRecette=r=>`${r.titre}\n${[r.temps,r.personnes].filter(Boolean).join(' · ')}\n\nIngrédients\n${lignesDe(r.ingredients).map(x=>'- '+x.replace(/^[-•]\s*/,'')).join('\n')}\n\nÉtapes\n${lignesDe(r.etapes).map((x,i)=>`${i+1}. ${x}`).join('\n')}`.replace(/\n{3,}/g,'\n\n');
+addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-rc]');if(!b)return;
+  const a=b.dataset.rc,r=RC?.find(x=>x.id===b.closest('details')?.dataset.r);
+  if(a==='charge')charge();
+  if(a==='ajout')saisie();
+  if(a==='modif'&&r)saisie(r);
+  if(a==='copie'&&r){
+    const dit=t=>{b.textContent=t;setTimeout(()=>{b.textContent='Copier la recette'},2000)};
+    const rate=()=>{getSelection().selectAllChildren(b.closest('details').querySelector('div'));dit('Texte sélectionné, à copier')};
+    try{navigator.clipboard.writeText(texteRecette(r)).then(()=>dit('Copiée'),rate)}catch{rate()}
+  }
+});
 function ouvre(id,bouge){
   const v=ALL.find(x=>x.id===id);
   $('app').classList.toggle('fiche',!!v);
@@ -688,7 +819,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({t:type(),q:$('q').value,u:$('u').value,s:$('s').checked,id:cur.id,f:$('app').classList.contains('fiche')}));
 const start=d=>{
   if(d?.id){$('q').value=d.q||'';$('u').value=d.u||'';$('s').checked=!!d.s;for(const x of document.getElementsByName('t'))x.checked=x.value===(d.t||'');cur=ALL.find(v=>v.id===d.id)||cur}
-  fiche();liste();
+  fiche();liste();charge();
   const h=location.hash.slice(1);if(h)ouvre(h);else if(d?.f)$('app').classList.add('fiche');
 };
 hot?.ready?hot.ready(start):start(hot?.data);
