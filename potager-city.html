@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Potager City</title>
-<meta name="claude:search" content="Guide de cuisine des fruits et légumes, en français. On cherche un produit ou une variété (pomme de terre Bintje, kiwi jaune, blette) et la fiche indique les usages idéaux, possibles ou à éviter, l'aspect, le goût, les bienfaits, des idées de plats, la conservation et un texte à copier. On peut aussi partir d'un plat, comme une purée ou un gratin, pour trouver la bonne variété. Grandes illustrations colorées de produits.">
+<meta name="claude:search" content="Guide de cuisine des fruits et légumes, en français. On cherche un produit ou une variété (pomme de terre Bintje, kiwi jaune, blette) et la fiche indique les usages idéaux, possibles ou à éviter, la préparation, l'aspect, le goût, les bienfaits, des idées de plats, la conservation et un texte à copier. On peut aussi partir d'un plat, comme une purée ou un gratin, pour trouver la bonne variété. Grandes illustrations colorées de produits.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#121a14);--ink:light-dark(#17251b,#eef3ea);--soft:light-dark(#56655a,#a9b7ab);--line:light-dark(#dbe3d9,#2c3a2f);--leaf:light-dark(#1d5a33,#8fd08f);--onleaf:light-dark(#fff,#0f2015);--pale:light-dark(#edf4e6,#1c2a20);--no:light-dark(#b3271e,#ff9c8f)}
@@ -65,6 +65,9 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 .mini strong{padding-top:10px}.mini span{display:flex;flex-wrap:wrap;gap:6px}
 #cp{min-height:48px;border:0;border-radius:12px;background:#f4c430;color:#17251b;font-weight:600;padding:0 20px}
 #msg{white-space:pre-wrap;background:var(--pale);padding:16px 18px;border-radius:12px;margin:0 0 12px;max-width:68ch;user-select:text}
+.peau{display:inline-block;margin:0 0 10px;padding:8px 14px;border-radius:10px;font-weight:600;background:#f4c430;color:#17251b}
+.peau.retirer{background:#b3271e;color:#fff}.peau.garder{background:#1d5a33;color:#fff}
+.pt{margin:0;max-width:68ch}
 .sante{margin:0;background:var(--pale);padding:16px 18px;border-radius:12px;max-width:75ch}
 .src{font-size:14px;color:var(--soft);margin:0;max-width:68ch}
 @media(max-width:900px){.mini>div{grid-template-columns:1fr;gap:6px}.mini strong{padding:0}}
@@ -97,409 +100,410 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 </div>
 <script>
 /* CATALOGUE : une ligne par produit, facile à compléter.
-   Ligne famille  : >Nom|rayon|dessin|couleur|mois de saison|conservation|bon geste|bienfaits
-   Ligne variété  : Nom|couleur (vide = celle de la famille)|idéal|possible|à éviter|caractère|idées de plats|aspect|goût
+   Ligne famille  : >Nom|rayon|dessin|couleur|mois de saison|conservation|bon geste|bienfaits|préparation
+   Ligne variété  : Nom|couleur (vide = celle de la famille)|idéal|possible|à éviter|caractère|idées de plats|aspect|goût|préparation propre à la variété (vide = celle de la famille)
+   Préparation    : retirer, garder ou choix (pour la peau), ou sans (on ne parle pas de peau), puis : et le texte
    Codes d'usage  : cq à croquer, cr cru en salade, va vapeur/eau, pu purée, fr frites, ro rôti, ga gratin,
                     po poêlé, so soupe, mi mijoté, fa farci, ta tarte, gr grillé, ju jus, co compote/confiture,
                     de dessert, ap apéro, as assaisonnement */
 const CATALOGUE = String.raw`
->Pomme de terre|RA|tuber|#d9b36a|1-12|Au sec, au frais et dans le noir, jamais à côté des oignons.|Retirer les germes et toute partie verte. Démarrer la cuisson à l'eau froide salée.|Apporte de l'énergie grâce à l'amidon, du potassium et de la vitamine B6. Elle contient aussi de la vitamine C, mieux gardée avec une cuisson à la vapeur et la peau.
-Bintje|#dcb968|pu,fr,so|ro,ga|va,cr|Chair farineuse, riche en amidon. Elle s'écrase très bien mais se défait à l'eau.|Purée maison, frites, potage, hachis parmentier|Ovale, peau jaune et lisse, chair jaune pâle.|Doux et neutre, il prend bien le beurre et les sauces.
-Agria|#e0b04a|fr,pu|ro,ga,so|cr|Chair bien jaune et farineuse, qui dore et croustille.|Frites, potatoes, purée, pommes de terre au four|Grosse et allongée, peau jaune, chair bien jaune.|Franc et légèrement sucré.
-Agata|#e3c47c|ro,ga|va,mi,po|fr|Peau fine, chair fondante et douce. Elle absorbe bien les sauces.|Pommes de terre au four, gratin, plat mijoté|Ovale régulière, peau jaune très lisse, chair jaune clair.|Doux et discret.
-Amandine|#e2c070|va,cr|po,ro|pu,fr|Chair très ferme et fine, petit goût d'amande, peau mince.|Salade de pommes de terre, raclette, poisson vapeur|Longue et fine, peau claire très lisse, chair jaune pâle.|Fin, avec une note d'amande.
-Annabelle|#dfba62|va,cr|po,ro|pu,fr|Chair ferme et jaune, longue et régulière, tient parfaitement.|Salade tiède, raclette, pommes sautées|Petite et allongée, peau et chair jaunes.|Doux et légèrement beurré.
-Charlotte|#dcb45e|va,cr,po|ro,ga,mi|pu|La chair ferme passe-partout, au léger goût de noisette.|Raclette, pommes sautées, salade, tartiflette|Allongée, peau jaune lisse, chair jaune.|Léger goût de noisette.
-Chérie|#c4575a|va,cr,po|ro,mi|pu,fr|Peau rouge, chair ferme et fondante.|Pommes rissolées, salade, raclette, papillote|Allongée, peau rose-rouge, chair jaune.|Fin et doux, un peu sucré.
-Nicola|#e0bb66|va,cr|po,ga,mi|fr|Chair ferme, jaune et fine, au goût assez marqué.|Salade, gratin dauphinois, accompagnement de viande|Ovale allongée, peau jaune, chair jaune soutenu.|Assez marqué, légèrement beurré.
-Ratte|#cfa35a|va,po|ro,cr,pu|fr|Petite et allongée, chair ferme au goût de châtaigne. Donne une purée d'exception si elle est bien beurrée.|Purée fine, rissolées avec la peau, poisson|Petite, en forme de doigt un peu courbé, peau beige.|Châtaigne et noisette.
-Roseval|#b94f5c|va,po|cr,ro,mi|fr,pu|Peau rose, chair veinée de rose, fine et un peu sucrée.|Pommes sautées, tajine, salade, papillote|Petite, peau rouge foncé, chair jaune veinée de rose.|Fin et légèrement sucré.
-Pompadour|#dcb769|va,cr,po|ro,ga|pu,fr|Chair ferme, jaune et savoureuse, cultivée surtout en Picardie.|Salade, raclette, pommes sautées|Oblongue et régulière, peau claire, chair jaune.|Savoureux, notes de beurre.
-Belle de Fontenay|#dbb45c|va,cr|po,ro|pu,fr|Variété ancienne, chair ferme au goût beurré.|Pommes vapeur, salade, légumes nouveaux|Petite, courbée, peau jaune fine.|Beurré, avec une note de noisette.
-Franceline|#c15a5c|va,po|cr,ro,mi|fr|Peau rouge, chair ferme et fondante.|Rissolées, ragoût, raclette|Allongée, peau rouge, chair jaune clair.|Doux et équilibré.
-Corne de gatte|#c98a7c|va,cr|po,ro|pu,fr|Petite, tordue, peau rosée, chair très ferme au goût de noisette.|Salade, cuisson avec la peau, accompagnement raffiné|Petite et biscornue, peau rosée.|Noisette, assez prononcé.
-Gourmandine|#dfbd6c|va,cr|po,ro,mi|pu,fr|Chair ferme, peau fine, à cuire sans éplucher.|Salade, raclette, pommes vapeur|Ovale allongée, peau claire et brillante.|Doux et délicat.
-Allians|#d9b154|va,po|cr,ro|pu|Chair ferme et bien jaune, garde un goût franc.|Pommes sautées, raclette, salade|Oblongue, peau et chair bien jaunes.|Franc et typé.
-Monalisa|#e2c274|ro,ga|pu,va,mi,fr,po|cr|La polyvalente : chair fondante, ni trop ferme ni trop farineuse.|Gratin, four, purée, cuisine de tous les jours|Ovale, peau jaune lisse, chair jaune clair.|Doux, il plaît à tout le monde.
-Samba|#dfbc66|ro,ga|pu,fr,mi|cr|Chair tendre, gros calibre, très pratique au four.|Pommes de terre farcies, gratin, purée|Ovale, gros calibre, peau jaune lisse.|Doux et discret.
-Marabel|#e1bd5e|ro,pu|ga,va,mi|fr|Chair jaune fondante, douce et légèrement sucrée.|Purée, pommes au four, potée|Ovale, peau jaune lisse, chair bien jaune.|Doux, légèrement sucré.
-Caesar|#dcba70|fr,pu|ro,so|cr|Gros calibre à chair tendre, facile à éplucher.|Frites, purée, potage|Grosse et allongée, peau claire.|Doux et neutre.
-Manon|#dfb95f|fr|pu,ro|cr,va|Chair farineuse et claire, reconnue pour la frite.|Frites, potatoes, pommes noisette|Grosse et ovale, peau jaune, chair claire.|Doux, parfait une fois doré.
-Victoria|#e0b85a|pu,fr|ro,ga,so|cr|Chair jaune et tendre, gros tubercules lisses.|Purée, frites, pommes au four|Ovale et lisse, peau et chair jaunes.|Doux et agréable.
-Artemis|#e3c983|pu,ro|fr,ga,so|cr|Chair jaune pâle et tendre, peau fine.|Purée, four, soupe|Ovale, peau très lisse et brillante, chair pâle.|Doux et léger.
-Désirée|#c6605f|ro,fr|pu,ga,mi,po|cr|Peau rouge et chair jaune clair, assez farineuse.|Potatoes, frites, rösti, gratin|Ovale, peau rouge-rose, chair jaune clair.|Assez marqué.
-Laurette|#b9505a|fr,ro|pu,ga|cr|Peau rouge, chair jaune assez farineuse.|Frites, pommes au four, purée|Ovale, peau rouge, chair jaune.|Franc, légèrement sucré.
-Vitelotte|#5a4070|pu,ap|va,ro,fr|ga|Chair violette au goût de châtaigne. Garder la peau à la cuisson pour fixer la couleur.|Purée violette, chips, salade colorée|Petite et bosselée, peau presque noire, chair violette.|Châtaigne, avec une note de noisette.
-Blue Belle|#b9a0a8|ro,pu|va,ga,mi,po|fr|Peau jaune tachée de violet, chair fondante au goût fin.|Pommes au four, purée, papillote|Ovale, peau jaune tachée de violet autour des yeux.|Fin et beurré.
-Primeur (Noirmoutier, île de Ré)|#e6cb88|va,po|ro,cr|pu,fr,so|Récoltée avant maturité, peau si fine qu'on la frotte seulement. À manger dans les jours qui suivent, au frais.|Poêlée au beurre salé, vapeur, légumes nouveaux|Petite, peau très fine qui pèle toute seule.|Délicat et sucré, un peu salin selon le terroir.
->Patate douce|RA|tuber|#d9743a|9-3|À température ambiante, au sec. Le réfrigérateur la durcit.|Au four, laisser la peau : elle protège la chair et garde le sucre.|Riche en fibres et source de potassium. La variété orange est très riche en bêta-carotène, que le corps transforme en vitamine A, utile à la vue et à la peau.
-Orange (Beauregard)|#d9743a|pu,ro,so|fr,ga,mi,de|cr|Chair moelleuse et sucrée, devient fondante. Les frites restent moins croustillantes qu'avec une pomme de terre.|Purée, velouté coco, frites au four, curry|Allongée, peau cuivrée, chair orange vif.|Sucré, entre la carotte et la courge.
-Blanche|#e6d2ac|ro,fr|pu,mi,so|cr|Plus sèche et farineuse, goût proche de la châtaigne.|Frites, rôtie, gratin, mafé|Peau beige ou rosée, chair crème.|Châtaigne, moins sucré.
-Violette|#6e4a86|pu,ro|fr,de,so|cr|Chair dense, peu humide, couleur spectaculaire.|Purée, chips, gnocchis, gâteau|Peau violette, chair violet intense.|Doux, notes de noisette et de châtaigne.
->Carotte|RA|root|#ec7a24|1-12|Au réfrigérateur, fanes coupées sinon elles la ramollissent.|Jeune ou bio : brosser suffit, pas besoin d'éplucher.|Très riche en bêta-carotène (vitamine A), utile à la vue et à la peau. Apporte aussi des fibres. Cuite avec un peu d'huile, son bêta-carotène est mieux absorbé.
-Orange|#ec7a24|cr,mi,so|pu,ro,ju,po,de,ap||Sucrée et croquante, la base de la cuisine de tous les jours.|Râpées, pot-au-feu, purée, carrot cake|Conique ou cylindrique, orange vif.|Sucré et légèrement terreux.
-Botte (fanes)|#f08a34|po,ro|cr,va,ap|so|Primeur, tendre et très douce. Les fanes se mangent.|Glacées au beurre, rôties entières, pesto de fanes|Fine, avec son feuillage vert frais.|Tendre, très doux et sucré.
-Des sables|#ea7c2b|cr,va|pu,ro,ap,ju||Poussée dans le sable, peau fine, douce et juteuse.|Râpées, bâtonnets, vapeur, purée de bébé|Lisse, orange clair, souvent couverte de sable.|Doux et juteux.
-Jaune|#eec04a|ro,mi|cr,so,po||Goût doux, chair ferme qui tient à la cuisson.|Couscous, poêlée, légumes rôtis|Longue et jaune d'or.|Doux, légèrement sucré.
-Blanche|#eadfc2|pu,so|ro,mi,po||Très douce, saveur discrète.|Velouté, purée fine, pot-au-feu|Ivoire, au collet parfois vert.|Très doux et discret.
-Violette|#5e3560|cr,ro|ap,po|mi,so|Goût légèrement poivré. La couleur déteint sur tout le plat si on la mijote.|Carpaccio, chips, rôtie au miel|Violet foncé, au cœur souvent orange.|Sucré, avec une pointe poivrée.
->Panais|RA|root|#eaddb6|10-3|Au réfrigérateur, 1 à 2 semaines.|Retirer le cœur des gros panais, il est fibreux.|Riche en fibres et source de potassium et de vitamine B9. Assez énergétique et rassasiant.
-Panais||pu,ro,so|fr,mi,ga,cr||Sucré et anisé, goût proche de la noisette une fois rôti.|Velouté panais-poire, frites de panais, purée|Comme une grosse carotte couleur ivoire.|Sucré, notes d'anis et de noisette.
->Navet|RA|bulbroot|#b76a9a|10-5|Au réfrigérateur, une semaine. Les fanes se mangent en soupe.|Un navet lourd et petit est plus doux. Blanchir 2 minutes s'il est fort.|Peu calorique et riche en eau. Apporte de la vitamine C, du potassium et des fibres.
-Violet (Nancy, Milan)|#b76a9a|mi,so|ro,po,pu||Goût franc, un peu piquant.|Pot-au-feu, navarin d'agneau, couscous|Rond ou aplati, blanc avec le haut violet.|Franc, un peu piquant.
-Boule d'or|#e6bd46|ro,pu|mi,po,so||Chair jaune, la plus douce et sucrée des variétés.|Glacés au miel, purée, rôtis avec un canard|Rond, peau et chair jaune doré.|Doux et sucré.
-Nouveau en botte|#d7a3c0|po|cr,va,mi,ro|so|Tendre et juteux, presque sans amertume.|Glacés au beurre, navarin printanier, carpaccio|Petit, blanc et rose, avec ses fanes vertes.|Délicat, légèrement poivré.
-Daïkon (radis blanc)|#f2efe4|cr,mi|po,so,as||Long, croquant, légèrement piquant.|Pickles, râpé avec du poisson, bouillon japonais|Longue racine blanche et lisse.|Frais, légèrement piquant.
->Betterave|RA|bulbroot|#8c1f4b|1-12|Crue : 2 semaines au frais. Cuite : 3 à 4 jours.|Cuire avec la peau et sans la piquer, elle s'épluche ensuite toute seule.|Source de vitamine B9, de fibres et de potassium. Naturellement riche en nitrates et en pigments antioxydants. Elle peut colorer les urines, c'est sans gravité.
-Rouge crue|#8c1f4b|cr,ro|so,ju,mi,de||Goût terreux et sucré, croquante râpée.|Râpée à l'orange, rôtie entière, bortsch|Ronde, peau brun-rouge mate, chair pourpre.|Sucré et terreux.
-Rouge cuite|#7a1a40|cr,ap|so,pu|fr|Prête à manger, fondante.|Salade betterave-chèvre, houmous rose, gaspacho|Peau fripée, chair pourpre brillante.|Doux, sucré et rond.
-Chioggia|#d9557c|cr,ap|ro|mi,va|Anneaux roses et blancs qui s'effacent à la cuisson : la servir crue.|Carpaccio, salade graphique, pickles|Peau rose, anneaux roses et blancs à la coupe.|Doux, peu terreux.
-Jaune|#e8a52e|cr,ro|va,so,ap||Plus douce, moins terreuse, ne tache pas.|Carpaccio, rôtie au thym, salade de feta|Peau orangée, chair jaune vif.|Doux et légèrement miellé.
-Crapaudine|#4e1a30|ro|cr,pu||Variété ancienne à peau d'écorce, très sucrée et dense.|Entière en croûte de sel, rôtie au vinaigre|Longue, peau noire et rugueuse comme une écorce.|Très sucré et profond.
->Radis|RA|bulbroot|#dc3358|3-10|Sans les fanes, dans un linge humide, 3 à 4 jours.|Un bain d'eau glacée lui rend son croquant.|Très peu calorique et riche en eau. Apporte de la vitamine C et des composés soufrés comme tous les choux.
-Rose|#dc3358|cq,ap|cr,po||Croquant, piquant léger. Les fanes font une très bonne soupe.|Radis-beurre, salade, poêlés au beurre|Petit, rond ou allongé, rose à bout blanc.|Frais, légèrement piquant.
-Noir|#3a3436|cr,as|po,so,ap||Chair blanche au piquant marqué. Dégorger au sel pour l'adoucir.|Râpé à la crème, tartines, chips|Gros, peau noire et rugueuse, chair blanche.|Très piquant, proche du raifort.
-Green Meat|#7fb069|cr,ap|po||Vert dehors et dedans, croquant, un peu piquant.|Carpaccio, crudités, pickles|Allongé, peau et chair vertes.|Doux puis légèrement piquant.
-Red Meat|#d84a78|cr,ap|po|mi|Cœur rose vif, saveur douce.|Carpaccio, salade d'hiver, apéritif|Rond, peau vert pâle, cœur rose vif.|Doux, peu piquant.
->Céleri-rave|RA|bulbroot|#dccfa5|9-3|Entier : 2 semaines au frais. Coupé : le citronner.|Plonger les morceaux dans l'eau citronnée, la chair noircit vite.|Peu calorique et riche en fibres. Source de potassium et de vitamine K. Le céleri est un allergène à signaler.
-Céleri-rave||cr,pu,so|ro,ga,fr,mi||Goût de céleri doux et de noisette. Plus léger que la pomme de terre.|Rémoulade, purée moitié pomme de terre, rôti entier|Grosse boule beige et bosselée, chair blanche.|Céleri doux et noisette.
->Topinambour|RA|tuber|#c08d6c|10-3|Au réfrigérateur, une semaine, car il se dessèche.|Cuire avec un peu de bicarbonate ou de sauge pour mieux le digérer. Commencer par une petite portion.|Riche en inuline, une fibre qui nourrit les bonnes bactéries de l'intestin, mais peut donner des gaz. Source de potassium et de fer.
-Topinambour||so,po|pu,ro,ga,cr|fr|Goût d'artichaut et de noisette.|Velouté aux noisettes, poêlée, gratin|Noueux, peau beige rosé, chair blanche.|Artichaut et noisette.
->Rutabaga|RA|bulbroot|#d3a75b|10-3|2 à 3 semaines au frais.|Éplucher généreusement, la peau est épaisse.|Source de vitamine C, de potassium et de fibres, avec peu de calories.
-Rutabaga||mi,pu|so,ro,fr,ga||Entre le chou et le navet, chair jaune et sucrée.|Potée, purée avec carotte, frites au four|Gros et rond, jaune avec le haut violet.|Doux, entre le chou et le navet.
->Persil tubéreux|RA|root|#e8dcba|10-3|Au réfrigérateur, une semaine.|Brosser ou éplucher finement, comme une carotte.|Apporte des fibres, du potassium et de la vitamine C.
-Persil racine||so,pu|ro,mi,po,cr||Racine blanche au goût de persil et de céleri.|Velouté, purée, pot-au-feu|Racine blanche et fine, comme un petit panais.|Persil et céleri.
->Salsifis|RA|root|#5c4a3c|10-3|Au réfrigérateur, quelques jours.|Mettre des gants : il colle et tache. Tremper aussitôt dans l'eau citronnée.|Riche en inuline, une fibre favorable au transit et à la flore intestinale. Apporte aussi du potassium.
-Salsifis||po,mi|ga,va,so|cr|Fondant, saveur douce entre asperge et artichaut.|Au jus de viande, persillade, gratin|Longue racine fine, peau brun-noir, chair blanche.|Doux, entre asperge et artichaut.
->Crosne|RA|tuber|#e6d8b2|11-3|3 à 4 jours au frais, il se dessèche vite.|Frotter au gros sel dans un torchon, inutile d'éplucher.|Apporte des fibres et du potassium. Ses sucres particuliers peuvent donner des gaz, commencer par une petite portion.
-Crosne||po|va,mi,ga||Petit tubercule en spirale, goût d'artichaut et de salsifis.|Sautés au beurre, avec une volaille, persillade|Petit tubercule blanc nacré, en spirale.|Artichaut et salsifis, un peu sucré.
->Cerfeuil tubéreux|RA|root|#a98a5e|10-2|Au réfrigérateur ou en cave fraîche.|Cuisson courte, 10 à 15 minutes.|Riche en amidon, il donne de l'énergie. Apporte aussi des fibres et du potassium.
-Cerfeuil tubéreux||pu,po|so,ro||Légume rare, fin et sucré, goût de châtaigne.|Purée de fête, poêlée avec gibier ou saint-jacques|Petite racine conique, peau grise, chair crème.|Châtaigne, fin et sucré.
->Manioc|RA|tuber|#7a5640|1-12|Quelques jours au frais, ou épluché et congelé.|Toujours éplucher et bien cuire : cru, il est toxique.|Très énergétique grâce à son amidon et naturellement sans gluten. Toujours bien cuit.
-Manioc||fr,va|pu,mi,so|cr|Chair blanche, dense et farineuse.|Frites de manioc, bouilli en sauce, beignets|Longue racine à l'écorce brune, chair très blanche.|Neutre, légèrement sucré.
->Gingembre, curcuma|RA|tuber|#cfa66a|1-12|Au réfrigérateur ou congelé entier, à râper gelé.|Gratter la peau avec le dos d'une cuillère.|Le gingembre est connu pour aider contre les nausées. Le curcuma contient de la curcumine, un antioxydant. En usage de cuisine, ce sont surtout des épices : demander conseil avant une consommation importante en cas de traitement.
-Gingembre frais||as,ju|mi,po,so,de||Frais, piquant et citronné.|Marinade, wok, infusion, curry|Rhizome noueux, peau beige, chair jaune.|Piquant, citronné et chaud.
-Curcuma frais|#dd8423|as,ju|mi,so||Terreux et poivré. Il tache fortement, mettre des gants.|Curry, lait d'or, riz parfumé|Petits doigts bruns, chair orange vif.|Terreux, poivré, légèrement amer.
->Courge|CO|squash|#e07b26|9-3|Entière : plusieurs mois au sec et au frais. Coupée : 4 à 5 jours au frais.|Trop dure ? 10 minutes au four avant de la couper. Une courge très amère ne se mange pas.|Peu calorique et riche en bêta-carotène (vitamine A) quand la chair est orange. Apporte du potassium et des fibres. Les graines se mangent grillées.
-Potimarron|#d9542b|so,ro,pu|fa,ga,ta,de|cr|Goût de châtaigne. La peau se mange, inutile d'éplucher.|Velouté, rôti en quartiers, risotto, farci|En forme de grosse figue, peau rouge-orangé.|Châtaigne, doux.
-Butternut|#e3b777|so,pu,ro|ga,mi,ta,de||Chair beurrée, douce, peu filandreuse.|Velouté, lasagnes, gratin, curry|En forme de poire allongée, peau beige lisse.|Beurré, notes de noisette.
-Potiron|#e5862c|so|ga,de,pu|fr,ro|Chair très aqueuse et douce, à bien égoutter.|Soupe, gratin, pumpkin pie|Gros et rond, côtelé, orange.|Doux et assez neutre.
-Musquée de Provence|#c98a4b|so,ga|ro,co,mi,ta||Chair orange foncé, sucrée et musquée. Souvent vendue à la tranche.|Gratin provençal, soupe, confiture|Large et aplatie, côtes profondes, brun-orangé.|Sucré et musqué.
-Patidou (sweet dumpling)|#ecdca2|fa,ro|pu,de||Petite courge individuelle, très sucrée, goût de noisette.|Farci au fromage, œuf cocotte dedans, rôti|Petite, côtelée, crème rayée de vert.|Sucré, noisette et châtaigne.
-Delicata|#ecc76a|ro|fa,po,pu||Peau fine qui se mange, saveur de maïs et de patate douce.|Demi-lunes rôties, salade tiède, farcie|Allongée, jaune rayée de vert.|Maïs et patate douce.
-Pomme d'or|#e8962c|fa,va|ro||Courge de la taille d'une pomme, goût de châtaigne.|Farcie à la crème, entière au four|Ronde, de la taille d'une pomme, vert puis orange.|Châtaigne, délicat.
-Spaghetti|#ecd06b|ro,ga|po,cr|so,pu|La chair cuite se détache en filaments, comme des pâtes.|Façon carbonara, sauce tomate, gratin léger|Ovale, peau jaune lisse, chair en filaments.|Très doux, presque neutre.
-Jack be little|#e67a2a|fa,ro|so,pu||Mini-citrouille, goût de châtaigne, jolie à table.|Œuf cocotte, farcie champignons, velouté servi dedans|Mini-citrouille orange et côtelée.|Châtaigne, sucré.
-Kabocha (courge verte)|#3f6a45|ro,mi,pu|so,ga,ta||Chair sèche, dense et sucrée, qui tient bien en morceaux.|Tempura, curry, purée, mijoté japonais|Ronde et aplatie, vert foncé, chair orange.|Sucré et dense, proche de la châtaigne.
->Courgette|SO|long|#4e8b3c|5-10|Au réfrigérateur, 5 à 6 jours.|Garder la peau. Saler après cuisson, sinon elle rend son eau.|Très peu calorique et riche en eau. Apporte du potassium, de la vitamine B9 et de la vitamine C, surtout avec la peau.
-Verte|#4e8b3c|po,gr,ga|cr,so,ta,mi,fa,de||Douce et tendre, la plus polyvalente de l'été.|Ratatouille, tian, velouté au fromage frais, beignets|Allongée, peau verte et brillante, chair claire.|Doux et délicat.
-Jaune|#f0c235|cr,gr|po,ta,ga||Plus douce et croquante, belle couleur crue.|Tagliatelles crues, carpaccio, tarte|Allongée, jaune vif.|Doux, un peu plus sucré.
-Ronde|#6ba14b|fa|po,ga,so||Forme parfaite à garnir, chair fine.|Farcie à la viande, au riz ou au chèvre|En boule, verte et tachetée.|Doux et fin.
-Blanche (de Virginie)|#d3dfae|po,ga|so,ta,gr||Chair ferme et fine, peu aqueuse.|Poêlée, gratin, caviar de courgette|Courte et renflée, vert très pâle.|Doux, léger goût de noisette.
-Fleur de courgette|#f2a92e|fa|po,ap,ta|so|Très fragile, à cuisiner le jour même. Ôter le pistil.|Beignets, farcies à la ricotta|Grande fleur jaune-orangé, très fragile.|Délicat et végétal.
->Pâtisson|SO|squash|#f0ead0|7-10|Une semaine au frais, plus longtemps s'il est mûr et dur.|Petit, il se cuit avec la peau.|Peu calorique et riche en eau. Apporte du potassium et de la vitamine C.
-Pâtisson||fa,po|ga,va,ap||Goût d'artichaut, chair ferme.|Farci, poêlé à l'ail, mini-pâtissons au vinaigre|En forme de soucoupe dentelée, blanc, jaune ou vert.|Doux, proche de l'artichaut.
->Tomate|SO|tomato|#dd3526|6-9|Jamais au réfrigérateur : le froid abîme le goût et la texture.|Saler au dernier moment. Pour peler : 20 secondes dans l'eau bouillante.|Riche en eau et source de vitamine C. Contient du lycopène, un antioxydant mieux absorbé quand la tomate est cuite avec un peu d'huile.
-Ronde|#dd3526|fa,cr|mi,so,ga||Classique et équilibrée, tient bien la cuisson.|Tomates farcies, salade, soupe|Ronde et lisse, rouge vif.|Équilibré, peu acide.
-Grappe|#d62e22|cr|fa,ro,mi||Ferme et parfumée, avec un bon équilibre sucre et acidité.|Salade, bruschetta, tomates provençales|Rondes et brillantes, sur leur tige verte.|Équilibre sucre et acidité.
-Cœur de bœuf|#e2523d|cr|ta,ap|fa,mi|Très charnue, peu de jus et de pépins. Elle mérite d'être mangée crue.|Tomate-mozza, carpaccio, burger|Grosse, côtelée, en forme de cœur, rose-rouge.|Doux et charnu, peu acide.
-Noire de Crimée|#6d2f2b|cr|ap,so|mi,fa|Chair fondante, sucrée, peu acide.|Salade, carpaccio, gaspacho|Ronde, rouge sombre à reflets bruns.|Sucré, peu acide.
-Green Zebra|#8faa3a|cr,ap|so,co||Verte même mûre, acidulée et juteuse.|Salade de tomates colorées, salsa, gaspacho vert|Petite, verte à rayures jaunes.|Acidulé et frais.
-Ananas|#eca336|cr|ap,ju|mi|Grosse, jaune marbrée de rouge, douce et fruitée.|Carpaccio, salade avec burrata|Très grosse, jaune marbrée de rouge.|Doux et fruité.
-Andine cornue|#d23a24|cr,mi|ro,ta,gr||Forme de piment, très charnue, presque sans pépins.|Coulis, salade, tomates confites|Longue et pointue, rouge, comme un piment.|Doux et parfumé.
-Roma, San Marzano|#cf2d22|mi,ro|co,ta,as|cr|Allongée, dense et peu juteuse : la reine des sauces.|Sauce tomate, pizza, tomates séchées|Allongée, rouge, chair épaisse.|Peu acide, concentré à la cuisson.
-Cerise et cocktail|#e03a28|cq,ap|cr,ro,ta||Sucrée, à picorer. Rôtie, elle devient confite.|Brochettes, clafoutis salé, pâtes aux tomates rôties|Toute petite, ronde ou allongée.|Très sucré.
-Verte (non mûre)|#9dbb58|co,po||cr|À cuire uniquement. Acide et ferme.|Confiture, beignets, chutney|Ronde et ferme, vert uni.|Acide et vif.
->Aubergine|SO|long|#4a2350|6-10|Au réfrigérateur, 4 à 5 jours.|La cuire à cœur : crue ou croquante, elle est indigeste. Elle boit l'huile, préférer le four.|Très peu calorique et riche en fibres. Sa peau violette contient des antioxydants. Attention, elle absorbe beaucoup d'huile.
-Violette|#4a2350|ro,mi,ga|gr,fa,po|cr|Chair fondante une fois bien cuite.|Caviar, moussaka, ratatouille, parmigiana|Allongée, violet foncé et brillante.|Doux, légèrement amer.
-Graffiti (zébrée)|#8d5a92|gr,ro|po,ga,fa|cr|Peau fine, chair douce avec peu d'amertume.|Tranches grillées, rôtie au miso, antipasti|Renflée, violette rayée de blanc.|Doux, peu amer.
-Blanche|#f1ecdc|ro,gr|mi,ga|cr|Saveur douce, proche du champignon, peau plus épaisse.|Caviar clair, gratin, rôtie entière|Ovale ou allongée, peau ivoire.|Fin, proche du champignon.
-Longue asiatique|#7c4a8e|po,gr|mi,ro|cr|Fine, peu de graines, cuit très vite.|Wok sauce soja, curry thaï, brochettes|Longue et fine, violet clair à foncé.|Doux, presque sans amertume.
->Poivron|SO|pepper|#d4302a|6-10|Au réfrigérateur, une semaine.|Le griller entier puis l'enfermer 10 minutes dans un sac : la peau part seule.|Très riche en vitamine C, surtout rouge et cru : c'est l'un des légumes qui en contient le plus. Apporte aussi du bêta-carotène.
-Rouge|#d4302a|ro,gr|cr,fa,mi,so,ap,po||Le plus mûr, sucré et juteux.|Poivrons marinés, houmous de poivron, piperade|Gros et carré, rouge brillant.|Sucré et fruité.
-Jaune ou orange|#f0a824|cr,gr|ro,fa,ap,po||Doux et fruité.|Crudités, brochettes, farcis au riz|Carré, jaune ou orange vif.|Doux et fruité.
-Vert|#4d8c3a|po,mi|fa,gr|so|Cueilli avant maturité, plus amer.|Chili, ratatouille, fajitas|Carré, vert foncé.|Végétal, légèrement amer.
-Corne de bœuf|#cb2d25|gr,po|ro,cr,fa||Long et charnu, très doux, peau fine.|Grillé à l'huile d'olive, farci à la feta|Long et pointu, rouge le plus souvent.|Très doux et sucré.
-Padrón|#5e9a3e|po,ap|gr||Petit piment vert doux. Certains piquent, c'est la surprise.|Tapas : poêlés à la fleur de sel|Petit, vert et plissé.|Doux, parfois piquant par surprise.
-Piment|#c8261e|as|mi,po,co|cq|Fort. Retirer les graines pour l'adoucir et se laver les mains.|Huile pimentée, curry, salsa|Petit et fin, vert ou rouge.|Piquant, plus ou moins fort.
->Concombre|SO|long|#3f7f3a|4-10|Au réfrigérateur, 4 à 5 jours.|Le faire dégorger au sel 20 minutes pour une salade qui ne baigne pas.|Composé d'environ 95 % d'eau, il hydrate et contient très peu de calories. La peau apporte des fibres et de la vitamine K.
-Long (hollandais)|#3f7f3a|cr,ap|so,ju|ro,mi|Frais et très aqueux, peau fine.|Tzatziki, salade à la crème, soupe froide|Long et droit, peau verte et lisse.|Frais et neutre.
-Noa, mini|#4e9143|cq,ap|cr|mi|Petit format croquant, sans pépins, se mange avec la peau.|Bâtonnets, lunch box, salade grecque|Petit, lisse et vert.|Frais, un peu sucré.
-Épineux (court)|#5b8d42|cr|so,ap|mi|Plus ferme et plus parfumé, à éplucher.|Salade à la menthe, pickles|Court et trapu, peau à petits picots.|Plus marqué, légèrement amer.
-Cornichon frais|#6f9d46|as|ap,cr||À mettre en bocal au vinaigre.|Cornichons maison, malossols|Tout petit, vert, à peau bosselée.|Frais, acidulé une fois au vinaigre.
->Fenouil|FE|bulb|#dbe8b4|5-12|Au réfrigérateur, 4 à 5 jours.|Garder les plumets verts, ils s'utilisent comme de l'aneth.|Peu calorique, source de fibres, de potassium et de vitamine B9. Traditionnellement apprécié pour la digestion.
-Fenouil||cr,po,ro|va,mi,so,ga,gr||Anisé et croquant cru, doux et fondant cuit.|Salade orange-fenouil, braisé, avec du poisson|Bulbe blanc et renflé, tiges et plumets verts.|Anisé et frais, plus doux une fois cuit.
->Artichaut|FE|artichoke|#7c9a55|5-10|La tige dans l'eau, 2 à 3 jours. Cuit : le manger sous 24 heures.|Casser la tige à la main pour retirer les fibres.|Très riche en fibres, dont l'inuline, favorable à la flore intestinale. Source de vitamine B9, de magnésium et de potassium.
-Camus de Bretagne|#86a35c|va|fa,ga,so|cr|Gros et charnu, fond généreux.|À la vinaigrette, fonds farcis, velouté|Gros et rond, vert, feuilles serrées.|Doux, noisette.
-Violet (poivrade)|#7d5a7c|cr,po|mi,gr,ap||Petit et tendre, se mange presque entier.|Cru à l'huile d'olive, barigoule, antipasti|Petit et pointu, feuilles vertes et violettes.|Fin, légèrement amer.
->Asperge|FE|spear|#7fa64b|3-6|Debout dans un fond d'eau ou dans un linge humide, 2 à 3 jours.|Casser la base : elle cède là où elle devient dure.|Très peu calorique et source de vitamine B9, importante pendant la grossesse. Apporte aussi des fibres et de la vitamine K.
-Verte|#6f9f3f|po,gr,ro|va,cr,so,ta||Croquante et végétale, sans épluchage.|Risotto, poêlée au parmesan, œuf mollet|Fine, verte, pointe serrée.|Végétal, notes de petit pois.
-Blanche|#f1e9cf|va|ga,so,po|cr|Douce et fondante, à éplucher de la pointe vers la base.|Sauce mousseline, vinaigrette, velouté|Épaisse, ivoire, pointe parfois rosée.|Doux, légèrement amer.
-Violette|#8a6a93|va,po|cr,gr||Pointe violette, goût fruité, légèrement amer.|Vinaigrette, poêlée, risotto|Tige claire, pointe violette.|Fruité, un peu sucré.
->Chou|FE|head|#7fae57|9-4|Entier : 1 à 2 semaines au frais.|Une cuisson courte ou un peu de vinaigre dans l'eau limite l'odeur.|Riche en vitamine C et K, source de fibres et de vitamine B9. Peut donner des gaz. En cas de traitement anticoagulant, garder une consommation régulière et demander conseil à son médecin.
-Vert frisé (Milan)|#5f9748|mi,fa|so,po|cr|Feuilles gaufrées et souples.|Chou farci, potée, embeurrée|Grosse pomme verte, feuilles gaufrées.|Doux, typé chou.
-Blanc|#dbe6bb|cr,mi|so,po,as||Dense et croquant, se garde longtemps.|Coleslaw, choucroute, soupe|Pomme ronde et serrée, vert très pâle.|Doux, légèrement poivré.
-Rouge|#7a3564|cr,mi|po,as||Sucré. Un filet de vinaigre ravive sa couleur.|Salade aux pommes, braisé aux marrons|Pomme serrée, rouge-violet.|Sucré, un peu poivré.
-Pointu|#8fbd5f|po,ro|cr,va,mi,gr||Tendre et doux, cuit vite, facile à digérer.|Quartiers rôtis, wok, salade|En forme de cône, vert tendre.|Doux et sucré.
-Kale|#3f7544|ap,po|cr,so,ju||Masser les feuilles crues à l'huile pour les attendrir.|Chips de kale, poêlée, smoothie vert|Grandes feuilles vertes très frisées.|Marqué, végétal et un peu amer.
-Kale noir (cavolo nero)|#2f5340|so,mi|po,ap||Feuilles longues et sombres, goût intense.|Soupe toscane, pâtes, poêlée|Longues feuilles étroites, vert-bleu presque noir.|Intense, notes de noisette.
-De Bruxelles|#78a64d|ro,po|va,ga,mi||Rôti, il caramélise et perd son amertume.|Rôtis au lard, poêlés aux châtaignes|Tout petits choux ronds et verts.|Marqué, noisette une fois rôti.
-Romanesco|#a5c94b|va,ro|cr,ga,ap,po|mi|Goût de noisette, plus fin que le chou-fleur.|Vapeur, rôti aux épices, pâtes|Vert vif, en petites pyramides régulières.|Doux, noisette.
-Chinois|#d5e5a3|cr,po|so,as||Léger et juteux.|Wok, salade au sésame, kimchi|Allongé, feuilles claires et côtes blanches.|Frais et très doux.
-Pak choï|#6fa857|po,va|so,gr||Côtes croquantes, feuilles tendres. 4 minutes suffisent.|Sauté ail-gingembre, bouillon, ramen|Côtes blanches et charnues, feuilles vertes.|Doux, légèrement moutardé.
-Chou-rave|#a9c97a|cr,po|va,so,ro,ap||Croquant, goût de radis doux et de noisette.|Râpé en rémoulade, bâtonnets, poêlée|Boule vert pâle ou violette, avec des tiges.|Doux, entre radis et noisette.
->Chou-fleur|FE|broc|#f4eedb|1-12|Au réfrigérateur, 4 à 5 jours, dans ses feuilles.|Les feuilles et le trognon se mangent aussi, rôtis ou en soupe.|Peu calorique, source de vitamine C, de vitamine B9 et de fibres.
-Blanc|#f4eedb|ga,ro,so|cr,pu,va,ap,mi||Doux, prend très bien les épices.|Gratin, rôti entier, taboulé de chou-fleur, curry|Grosse pomme blanche, grain serré, feuilles vertes.|Doux, noisette une fois rôti.
-Violet, orange ou vert|#9a67a8|cr,ro|ap,va|mi|Même goût que le blanc, en plus doux. Cuisson courte pour garder la couleur.|Crudités, rôti, pickles|Même forme que le blanc, en couleur vive.|Doux, un peu sucré.
->Brocoli|FE|broc|#4f8f45|6-11|Au réfrigérateur, 3 à 4 jours.|Éplucher le pied et le cuire aussi. 5 minutes suffisent.|Riche en vitamine C et K, source de vitamine B9 et de fibres. Une cuisson courte à la vapeur garde mieux les vitamines.
-Brocoli|#4f8f45|va,po|ro,so,ga,cr,ta||Vert et tendre, devient fort s'il est trop cuit.|Wok, quiche saumon-brocoli, pâtes, velouté|Bouquets vert foncé sur un pied épais.|Végétal, légèrement sucré.
-Brocolini, brocoli à jets|#5d9a4c|po,gr|va,ro|so|Tiges fines et tendres, goût proche de l'asperge.|Poêlé à l'ail, grillé au citron|Longues tiges fines, petits bouquets.|Doux, proche de l'asperge.
->Blette|FE|chard|#4b8c3d|5-11|Dans un linge humide au frais, 2 à 3 jours.|Séparer les côtes des feuilles : 10 minutes pour les côtes, 3 pour les feuilles.|Très riche en vitamine K, source de magnésium, de potassium et de bêta-carotène. Peu calorique.
-Verte à côtes blanches|#4b8c3d|ga,ta|po,so,mi,fa|cr|Deux légumes en un : côtes fondantes, feuilles proches de l'épinard.|Gratin de côtes, tourte, farcis, cannellonis|Grandes feuilles vertes, larges côtes blanches.|Doux, entre épinard et betterave.
-À côtes colorées|#d23b5b|po|ga,ta,mi,cr||Goût plus doux. Les jeunes feuilles se mangent crues.|Poêlée à l'ail, tarte colorée, risotto|Feuilles vertes, côtes roses, jaunes ou rouges.|Doux, légèrement terreux.
->Épinard|FE|leaf|#3f7d38|3-6,9-11|Au réfrigérateur, 2 jours.|Il fond énormément : compter 250 à 300 g par personne.|Très riche en vitamine K et B9, source de bêta-carotène et de magnésium. Il contient du fer, mais le corps l'absorbe moins bien que celui de la viande : un peu de citron aide.
-Feuilles|#3f7d38|po,ta|so,ga,fa||Goût franc, légèrement acidulé.|Quiche chèvre-épinards, lasagnes, curry de pois chiches|Feuilles vert foncé, épaisses et brillantes.|Franc, un peu acidulé et minéral.
-Jeunes pousses|#59994a|cr|ju,po|mi|Tendres et douces, prêtes à assaisonner.|Salade, smoothie, pâtes au dernier moment|Petites feuilles tendres et lisses.|Doux et frais.
->Oseille|FE|leaf|#5fa043|4-10|2 jours au frais, dans un linge humide.|Elle est très acide, un peu de crème l'équilibre.|Source de vitamine C. Riche en acide oxalique : à limiter en cas de calculs rénaux.
-Oseille||as,so|po,ta,cr||Acidité citronnée, elle fond en sauce.|Saumon à l'oseille, soupe, omelette|Feuilles vertes allongées, comme un épinard pointu.|Très acide, citronné.
->Cardon|FE|chard|#b6c69a|10-1|3 à 4 jours au frais.|Retirer les fils et cuire dans une eau citronnée, 30 à 40 minutes.|Peu calorique, source de fibres, de potassium et de calcium.
-Cardon||ga,mi|va|cr|Goût d'artichaut, légère amertume. Spécialité lyonnaise.|Gratin à la moelle, au jus, béchamel|Grandes côtes vert-gris, comme un céleri géant.|Artichaut, légèrement amer.
->Céleri branche|FE|chard|#9cc56a|6-11|Une semaine au frais. Dans l'eau, il redevient croquant.|Retirer les fils. Les feuilles parfument les bouillons.|Très peu calorique et riche en eau. Apporte de la vitamine K et du potassium. Le céleri est un allergène à signaler.
-Céleri branche||cr,mi|so,ju,ap,po||Croquant et très aromatique.|Bâtonnets au fromage frais, bolognaise, jus vert|Longues côtes vertes et cannelées, avec des feuilles.|Frais, très aromatique.
->Endive|FE|endive|#eef0c2|10-4|Dans le noir et au frais, 5 à 6 jours, car la lumière la rend amère.|Retirer le petit cône à la base, c'est lui le plus amer.|Très peu calorique et riche en eau. Apporte de la vitamine B9 et des fibres.
-Blanche|#eef0c2|cr,ga|po,mi,ta,ap||Croquante crue, fondante et légèrement amère cuite.|Endives au jambon, salade noix-roquefort, braisées|Fuselée, blanche à pointes jaunes.|Légèrement amer et frais.
-Rouge (carmine)|#b03a5c|cr,ap|po|ga|Plus douce. Elle perd sa couleur à la cuisson.|Salade, feuilles garnies pour l'apéritif|Fuselée, blanche à bords rouge foncé.|Plus doux, peu amer.
->Salade|FE|head|#83b84c|1-12|Lavée, essorée, dans une boîte avec un papier absorbant : 4 à 5 jours.|Assaisonner au dernier moment. Une salade fatiguée finit très bien en soupe.|Très peu calorique et riche en eau. Apporte de la vitamine K et B9, surtout dans les feuilles les plus vertes.
-Laitue, batavia|#83b84c|cr|so,po||Tendre ou croquante, saveur douce.|Salade verte, burger, petits pois à la française|Pomme ronde, feuilles vertes souples ou croquantes.|Doux et frais.
-Feuille de chêne|#8c4a3f|cr||mi|Très tendre, léger goût de noisette.|Salade de chèvre chaud, salade composée|Feuilles découpées, vertes ou brun-rouge.|Doux, noisette.
-Sucrine|#7cb046|cr,gr|po,ap||Petite, croquante et sucrée, tient à la cuisson.|César, grillée à la plancha, braisée|Petite pomme allongée et serrée.|Doux et sucré.
-Romaine|#6ba340|cr|gr,so||Feuilles longues et très croquantes.|Salade César, wraps, grillée|Longues feuilles droites à côte épaisse.|Frais, un peu herbacé.
-Mâche|#4f8f3c|cr|so,as||Douce, goût de noisette, idéale en hiver.|Avec betterave et noix, saumon fumé|Petits bouquets de feuilles rondes vert foncé.|Doux, noisette.
-Roquette|#4c8a35|cr,as|ap,so|mi|Poivrée et piquante.|Pizza, pesto, carpaccio de bœuf|Feuilles étroites et dentelées.|Poivré et piquant.
-Frisée, scarole|#b7cf6a|cr|po,so||Amère et croquante, aime les sauces chaudes.|Salade lyonnaise, scarole aux haricots blancs|Feuilles frisées ou larges, cœur jaune.|Amer et frais.
-Cresson|#3c7a35|so,cr|as,po||Poivré. Toujours bien laver ; cuire le cresson sauvage.|Velouté, sandwich œuf-cresson, beurre de cresson|Petites feuilles rondes sur tiges fines.|Poivré, proche de la moutarde.
-Pissenlit|#5c9440|cr|po,so||Amer, à assaisonner chaud.|Salade aux lardons et œuf poché|Feuilles longues et dentées.|Nettement amer.
-Radicchio, trévise|#8d2745|cr,gr|po,mi||Amertume franche, qui s'adoucit à la cuisson.|Risotto, grillé au balsamique, salade à l'orange|Pomme ou feuilles longues, rouge foncé à côtes blanches.|Franchement amer.
-Pourpier|#6aa04a|cr|so,po||Feuilles charnues, croquantes et acidulées.|Fattouch, salade de tomates|Petites feuilles rondes, épaisses et brillantes.|Acidulé, légèrement citronné.
->Poireau|FE|leek|#8fb868|9-4|Au réfrigérateur, une semaine.|Fendre en long et rincer feuille à feuille. Le vert va dans la soupe.|Peu calorique, source de fibres, de vitamine B9 et de vitamine K, surtout dans le vert.
-Classique|#8fb868|so,ta,po|va,mi,ga,ro||Doux et fondant, base des plats d'hiver.|Fondue de poireaux, quiche, poireaux vinaigrette|Long fût blanc, feuilles vert foncé.|Doux, proche de l'oignon.
-Primeur (jeune)|#a5ca78|va,gr|po,ta,cr||Plus fin et sucré, cuit vite.|Vinaigrette, grillé entier, plancha|Fin, vert tendre.|Délicat et sucré.
->Oignon|AI|bulb|#d09a4a|1-12|Au sec, à l'air et dans le noir, loin des pommes de terre.|Le passer 10 minutes au froid avant de couper pour moins pleurer.|Apporte des fibres qui nourrissent la flore intestinale et de la quercétine, un antioxydant. Peut être mal toléré par les intestins sensibles.
-Jaune|#d09a4a|mi,so,ta|po,ro,fa|cq|Le goût le plus marqué, idéal en cuisson longue.|Soupe à l'oignon, pissaladière, plats mijotés|Rond, pelure brun doré, chair blanche.|Marqué, sucré une fois cuit.
-Rouge|#8d2f55|cr,as|gr,co,ro,ta||Doux et sucré, parfait cru.|Salade grecque, pickles, confit d'oignons|Rond, pelure pourpre, chair blanche et violette.|Doux et un peu sucré.
-Rose de Roscoff|#cf8783|cr,co|ro,ta,mi||Fruité et peu piquant.|Confit, tarte fine, salade|Rond, pelure rose cuivré.|Fruité et doux.
-Blanc|#f0eadb|cr,po|fa,mi,as||Juteux et doux, se garde moins longtemps.|Salade, farcis, beignets|Rond, pelure blanche et fine.|Doux, frais et juteux.
-Doux des Cévennes|#e0b27b|cr,fa|ro,co,ta||Gros et sucré, sans piquant.|Farci, rôti entier, cru en tartine|Gros, pelure nacrée et cuivrée.|Très doux, sans piquant.
-Nouveau, cébette|#b7d190|cr,as|gr,po,ap||Tige verte comprise, frais et léger.|Salade, wok, omelette, plancha|Petit bulbe blanc, longues tiges vertes.|Frais et léger.
->Échalote|AI|bulb|#b3745c|1-12|Au sec et à l'air, plusieurs semaines.|La ciseler au couteau : mixée, elle devient amère.|Utilisée en petite quantité, elle apporte surtout du goût sans sel, avec des antioxydants comme l'oignon.
-Échalote||as,po|co,ro,cr||Plus fine que l'oignon, légèrement aillée.|Vinaigrette, sauce au vin, confites avec une bavette|Petit bulbe allongé, pelure cuivrée, chair rosée.|Fin, entre l'ail et l'oignon.
->Ail|AI|bulb|#efe6dd|1-12|Au sec et à l'air, jamais au réfrigérateur.|Retirer le germe. Ne pas le laisser brunir, il devient amer.|Donne du goût sans ajouter de sel et contient des composés soufrés étudiés pour le cœur. Demander conseil avant une consommation importante en cas de traitement anticoagulant.
-Blanc ou violet|#e8dbe0|as,ro|po,mi,so||Puissant cru, doux et crémeux confit.|Persillade, aïoli, têtes rôties entières|Tête de gousses, pelure blanche ou violette.|Puissant cru, doux une fois confit.
-Nouveau|#e9e3ea|as,ro|cr,po||Frais, juteux et plus digeste. Au frais, une semaine.|Frotté sur du pain, rôti, salade de tomates|Grosse tête tendre, tige verte, peau humide.|Frais et plus doux.
-Des ours|#4f9443|as,cr|so,ta||Feuilles au goût d'ail, au printemps. Éviter la cueillette sauvage sans certitude, il a des sosies toxiques.|Pesto, beurre, omelette|Longues feuilles vertes, lisses et pointues.|Ail frais et végétal.
->Haricot|CS|pod|#5b9a3f|6-10|Au réfrigérateur, 2 à 3 jours.|Toujours cuire : les haricots crus sont toxiques.|Source de fibres et de vitamine B9. Les haricots à écosser apportent aussi des protéines végétales et rassasient longtemps.
-Vert|#5b9a3f|va,po|mi,so|cr|Fin et croquant. L'eau glacée après cuisson fixe le vert.|Salade niçoise, persillade, accompagnement de viande|Fin, long et vert.|Végétal et doux.
-Beurre|#ecd14e|va,po|mi|cr|Jaune, charnu et fondant.|À l'ail, salade tiède, mijotés à la tomate|Long, jaune et charnu.|Doux et fondant.
-Plat (coco plat)|#6fa748|mi,po|va|cr|Large et charnu, goût prononcé.|À la tomate, poêlée, curry|Large et aplati, vert.|Plus marqué, végétal.
-Coco de Paimpol|#ece0bd|mi,so|pu|cr|À écosser, fondant, sans trempage. Saler en fin de cuisson.|Cassoulet, salade tiède, soupe au pistou|Cosse jaune marbrée de violet, grains blancs.|Doux, noisette et châtaigne.
->Petit pois|CS|pod|#6fb243|4-7|Dans la cosse, 2 jours au frais. Le sucre se perd vite.|Un kilo en cosses donne environ 400 g de pois.|Source de protéines végétales, de fibres, de vitamine C et de vitamine B9. Rassasiant.
-À écosser|#6fb243|va,mi|so,pu,cr,po||Sucré et tendre. Les cosses font un bon bouillon.|À la française, risotto, velouté à la menthe|Cosse verte et gonflée, petits grains ronds.|Sucré et frais.
-Pois gourmand, mange-tout|#82bf4f|po,va|cr,ap|so|Se mange entier, croquant. Ôter le fil.|Wok, salade, poêlée de printemps|Cosse plate, vert tendre.|Sucré et croquant.
->Fève|CS|pod|#86b858|4-7|Dans la cosse, 3 jours au frais.|Retirer la seconde peau après 1 minute d'eau bouillante. Interdite en cas de déficit en G6PD (favisme).|Riche en protéines végétales et en fibres, source de vitamine B9. À éviter absolument en cas de favisme.
-Fève||po,va|pu,cr,so,ap||Petite et jeune, elle se croque à la fleur de sel.|Poêlée au chorizo, houmous de fèves, salade à la feta|Grosse cosse verte, grains plats vert clair.|Doux, un peu amer avec la peau.
->Maïs doux|CS|corn|#f2c53a|7-10|Avec ses feuilles, 2 jours au frais.|Ne pas saler l'eau de cuisson, les grains durcissent.|Apporte de l'énergie et des fibres. Naturellement sans gluten. Contient de la lutéine, utile aux yeux.
-Épi||gr,va|so,po,cr,ap||Grains sucrés et juteux.|Grillé au beurre, salade, velouté, galettes|Épi à grains jaunes, dans ses feuilles vertes.|Sucré et lacté.
->Champignon|CS|mushroom|#e6d9c6|1-12|Au réfrigérateur dans un sac en papier, 2 à 4 jours.|Brosser ou rincer très vite, ne jamais laisser tremper. Saler en fin de cuisson.|Très peu calorique, source de vitamines B, de sélénium et de cuivre. Apporte de la saveur qui aide à moins saler.
-De Paris blanc|#efe6d8|cr,po|so,ta,mi,ga,fa||Doux, se mange cru ou cuit.|Salade à la crème, velouté, quiche, blanquette|Chapeau rond et blanc, chair ferme.|Doux et discret.
-De Paris brun|#a8784f|po,mi|cr,fa,ta,gr||Plus ferme et plus parfumé que le blanc.|Bœuf bourguignon, poêlée, risotto|Chapeau brun, chair blanche et ferme.|Plus marqué, noisette.
-Portobello|#8a5f42|fa,gr|ro,po||Grand chapeau charnu.|Farci, burger végétarien, plancha|Grand chapeau brun et plat, lamelles foncées.|Intense, presque viande.
-Pleurote|#b9aa98|po,gr|mi,so,ro|cr|Chair souple et saveur douce.|Poêlée persillée, wok, effiloché végétal|Chapeau gris en éventail, lamelles claires.|Doux et boisé.
-Pleurote du panicaut (eryngii)|#d3bd9c|gr,po|ro,mi|cr|Pied très charnu, texture presque de saint-jacques.|Tranches grillées, rôti au beurre, brochettes|Gros pied blanc, petit chapeau brun.|Doux, noisette.
-Shiitaké|#7b5338|po,so|mi|cr|Goût boisé intense. Toujours bien cuire : cru, il peut provoquer une éruption.|Ramen, wok, risotto|Chapeau brun parfois craquelé, pied fin.|Très boisé, presque fumé.
-Girolle|#e8a12c|po|mi,ta,so|cr|Fruitée et poivrée. Saisir vite, à feu vif.|Omelette, volaille, pâtes|En entonnoir, jaune orangé.|Fruité et poivré.
-Cèpe|#96643a|po|ro,ta,mi||Charnu, goût de noisette et de sous-bois.|Persillade, tarte fine, risotto|Gros pied clair, chapeau brun, sans lamelles.|Noisette et sous-bois.
->Persil|HE|herb|#3f8c3a|1-12|Dans un verre d'eau au frais, ou haché au congélateur.|L'ajouter en fin de cuisson.|Très riche en vitamine C et K. Même en petite quantité, il enrichit une salade.
-Plat ou frisé||as|cr,so||Le plat a plus de goût, le frisé décore.|Persillade, taboulé, beurre maître d'hôtel|Bouquet vert vif, feuilles plates ou frisées.|Frais, herbacé et un peu poivré.
->Basilic|HE|herb|#4b9a3c|5-10|À température ambiante, dans un verre d'eau. Le froid le noircit.|Ciseler au dernier moment, ne pas cuire.|Source de vitamine K et d'antioxydants. Parfume un plat et aide à moins saler.
-Basilic||as|cr,ap,de|mi|Frais et poivré.|Pesto, tomate-mozzarella, fraises au basilic|Feuilles ovales, vertes et brillantes.|Frais, poivré et légèrement anisé.
->Menthe|HE|herb|#4ba268|4-10|Dans un linge humide au frais.|Froisser les feuilles pour libérer le parfum.|Traditionnellement utilisée en infusion après le repas pour la digestion. Parfume l'eau sans sucre.
-Menthe||as,ju|cr,de|mi|Fraîche et vive.|Thé, taboulé, mojito, salade de fruits|Feuilles vertes, dentelées et nervurées.|Frais et vif.
->Coriandre|HE|herb|#58a345|4-10|Dans un verre d'eau au frais.|Les tiges et les racines parfument les currys.|Source de vitamine K et d'antioxydants. Donne du goût sans sel.
-Coriandre||as|cr,so,ju||Citronnée. Certaines personnes lui trouvent un goût de savon.|Guacamole, curry, bò bún|Feuilles fines et découpées, proches du persil plat.|Citronné, très typé.
->Ciboulette|HE|herb|#4a8f3e|3-10|Dans un linge humide au frais, ou ciselée au congélateur.|Couper aux ciseaux, ne pas cuire.|Contient de la vitamine K et des composés soufrés, comme l'ail et l'oignon. Donne du goût sans sel.
-Ciboulette||as|ap,cr|mi|Goût d'oignon très doux.|Fromage blanc, omelette, pommes de terre|Longues tiges vertes, fines et creuses.|Oignon doux.
->Aneth|HE|herb|#6aa352|5-10|Dans un linge humide au frais.|À ajouter cru, hors du feu.|Contient de la vitamine C et des antioxydants. Traditionnellement associé à la digestion.
-Aneth||as|cr,so||Anisé et frais.|Saumon, concombre à la crème, pommes de terre|Feuillage très fin, en plumes vertes.|Anisé et frais.
->Estragon|HE|herb|#5a9448|5-10|Dans un linge humide au frais.|Goût puissant, une petite quantité suffit.|Très parfumé, il permet de moins saler.
-Estragon||as|mi||Anisé et poivré.|Poulet à l'estragon, béarnaise, vinaigre|Longues feuilles fines et vertes.|Anisé, légèrement poivré.
->Thym, romarin, laurier, sauge|HE|herb|#6f8f6a|1-12|Se gardent très bien séchés.|À mettre dès le début de la cuisson.|Riches en composés aromatiques antioxydants. Le thym est traditionnellement utilisé en infusion l'hiver. En cuisine, ils aident à moins saler.
-Thym|#7b9470|as|mi,ro,gr||Parfum de garrigue.|Légumes rôtis, agneau, bouquet garni|Petites feuilles gris-vert sur des tiges de bois.|Garrigue, chaud et un peu citronné.
-Romarin|#5d8268|as|ro,gr,de||Résineux et puissant.|Pommes de terre rôties, focaccia, agneau|Aiguilles vertes sur des branches rigides.|Résineux, proche du pin.
-Sauge|#9cb197|as|po,ro||Chaude et camphrée.|Gnocchis au beurre de sauge, porc, courge|Feuilles ovales et veloutées, gris-vert.|Puissant, camphré.
-Laurier|#557f4f|as|mi,so||Feuille à retirer avant de servir. Utiliser uniquement le laurier-sauce.|Pot-au-feu, marinade, sauce tomate|Feuilles vertes, rigides et lisses.|Balsamique, légèrement amer.
->Citronnelle|HE|leek|#c9d68a|1-12|Au réfrigérateur 2 semaines, ou congelée.|Utiliser la partie blanche, écrasée au couteau.|Parfume les plats et les infusions sans sucre ni sel.
-Citronnelle||as|so,mi,ju||Citronnée et fraîche, sans acidité.|Soupe thaï, bœuf citronnelle, infusion|Longue tige vert pâle, dure et feuilletée.|Citron frais, sans acidité.
->Pomme|PE|apple|#cf3b32|8-4|Au frais, loin des autres fruits qu'elle fait mûrir.|Un filet de citron évite qu'elle brunisse.|Source de fibres, dont la pectine, qui aide à caler la faim et favorise le transit. La peau contient des antioxydants : bien la laver et la garder.
-Golden|#e5cf58|cq,de|co,ta,po,ro||Douce, sucrée, fondante. Elle convient à tout.|Tarte, tatin, beignets, compote|Jaune doré, parfois rosée, petits points.|Doux, sucré et miellé.
-Gala|#d9543c|cq|ju,cr,co||Croquante, sucrée, peu acide. Très appréciée des enfants.|Goûter, salade de fruits, compote sans sucre|Rouge orangé, striée de jaune.|Sucré, peu acide.
-Granny Smith|#8bbf45|cr,cq|de,ta,ju,ro||Acidulée et très croquante.|Salade, crumble, tartare de poisson, jus vert|Vert vif et brillante.|Acidulé et vif.
-Pink Lady|#e06a72|cq|cr,ta,ro||Croquante, équilibre entre sucre et acidité.|À croquer, tarte fine, salade|Rose soutenu sur fond jaune.|Sucré et acidulé.
-Fuji|#d9695a|cq|cr,ju||Très sucrée, juteuse et croquante.|Goûter, salade de chou, jus|Rose-rouge striée, fond jaune.|Très sucré.
-Reine des reinettes|#e0a63f|de,ta|cq,co,ro,po||Parfumée, sucrée et acidulée, tient à la cuisson.|Tarte tatin, pommes au four, boudin aux pommes|Jaune orangé, striée de rouge.|Sucré, acidulé et parfumé.
-Reinette grise du Canada|#b59a55|ro,ta|de,co,po|cr|Peau rugueuse, goût rustique et acidulé.|Pommes au four, tarte, chausson, boudin|Peau brune et rugueuse, forme aplatie.|Rustique, acidulé, notes de noix.
-Boskoop|#b8683f|ro,de|co,ta,po||Grosse, ferme et acide, parfaite à la cuisson.|Strudel, pommes au four, crumble, rôti de porc|Grosse, peau rugueuse, rouge et brune.|Acide et corsé.
-Canada blanche|#d9cf6b|co,ta|ro,de|cq|Acidulée, chair tendre.|Compote, tarte normande, pommes au four|Grosse, jaune-vert, tachetée de brun.|Acidulé et parfumé.
-Elstar|#e0713c|cq,ta|co,de,ju||Juteuse, parfumée et acidulée.|Tarte, compote, goûter|Rouge orangé sur fond jaune.|Acidulé, sucré et aromatique.
-Jonagold|#dd7a3a|cq,de|co,ta,ju||Grosse, juteuse, sucrée et acidulée.|Gâteau aux pommes, tarte, compote|Grosse, jaune striée de rouge.|Sucré, légèrement acidulé.
-Braeburn|#bd4436|cq,ta|ro,cr||Ferme, croquante, bien équilibrée.|Tarte, pommes rôties, salade|Rouge striée sur fond vert-jaune.|Équilibré, acidulé.
-Chantecler (Belchard)|#e0c552|ta,de|cq,ro,co||Parfumée, acidulée, garde sa forme.|Tarte tatin, pommes poêlées, gâteau|Jaune doré, un peu rugueuse au pédoncule.|Parfumé et acidulé.
-Ariane|#b92f35|cq|cr,ta,ju||Rouge, croquante, sucrée-acidulée. Née en France et résistante à la tavelure.|À croquer, salade, tarte|Petite à moyenne, rouge vif.|Sucré et acidulé.
-Juliet|#c2333a|cq|cr,ju,co||Variété cultivée en bio, croquante et sucrée.|À croquer, salade de fruits, compote|Rouge vif sur fond jaune.|Sucré, légèrement acidulé.
-Idared|#c83c3c|ta,co|cq,ro||Acidulée, de bonne conservation, tient à la cuisson.|Tarte, compote, pommes au four|Ronde, rouge brillant sur fond vert-jaune.|Acidulé et léger.
-Antarès|#cf8a44|cq|ta,ro||Très aromatique, sucrée, bien ferme.|À croquer, tarte, avec du fromage|Bicolore, orangée et rugueuse par endroits.|Sucré et très aromatique.
-Melrose|#a5353a|cq,de|co,ta,ro||Sucrée et parfumée, s'affine avec la garde.|Gâteau, compote, tarte|Rouge sombre, assez grosse.|Sucré et parfumé.
->Poire|PE|pear|#b9bf4a|8-4|À température ambiante pour mûrir, puis au frais.|Elle est mûre quand la chair cède près de la queue.|Riche en fibres, elle favorise le transit et désaltère. Apporte aussi du potassium.
-Williams|#d9cf4f|cq,co|de,ta,ju||Très parfumée et fondante, fragile une fois mûre.|Compote, sorbet, tarte, poires au sirop|Ventrue, vert clair puis jaune.|Très parfumé, musqué et sucré.
-Conférence|#a09a4a|cq,de|ta,cr,po,ro||Longue, juteuse et sucrée, tient à la cuisson.|Poire Belle-Hélène, salade au bleu, pochée|Allongée, vert-brun et rugueuse.|Doux, sucré et juteux.
-Comice|#c9c158|cq|cr,ap|de|La plus fondante et raffinée, à déguster telle quelle.|Nature, avec roquefort, carpaccio|Grosse et ronde, jaune-vert, joue rosée.|Sucré, fin et fondant.
-Beurré Hardy|#a98c4a|cq|cr,ta||Beurrée et juteuse, légèrement acidulée.|Nature, tarte, avec fromage|Trapue, peau bronze.|Parfumé, légèrement acidulé.
-Guyot|#cfd06a|cq,co|ta,de||Précoce, juteuse et douce, celle de la fin de l'été.|Salade de fruits, compote, clafoutis|Allongée, jaune clair.|Doux et peu acide.
-Passe-crassane|#b7a85c|cq,de|co,ro||Poire d'hiver, granuleuse, juteuse et acidulée.|Pochée au vin, gibier, nature|Grosse et ronde, brune, parfois cirée de rouge à la queue.|Sucré et acidulé.
-Angélys|#b5944c|cq|cr,de,ta||Poire d'hiver très fondante, sucrée, de longue conservation.|Nature, pochée, avec foie gras|Grosse, peau bronze doré.|Sucré, avec une pointe d'acidité.
-Abate|#c3b44c|cq,de|cr,ro||Très allongée, sucrée et fondante.|Pochée, rôtie au miel, salade|Très longue, jaune et brune.|Sucré et doux.
-Nashi|#d9b75c|cq|cr,ju|co|Croquant de pomme, jus de poire, très désaltérant.|Nature bien frais, salade, marinade coréenne|Ronde comme une pomme, peau dorée et tachetée.|Frais, doux et très juteux.
->Coing|PE|pear|#e5bf2f|9-11|2 à 3 semaines au sec. Il parfume toute la pièce.|Garder peau et pépins pour la gelée, ils sont riches en pectine.|Très riche en pectine, une fibre. Traditionnellement recommandé quand l'intestin est dérangé. Toujours consommé cuit.
-Coing||co|mi,ro,de|cq,cr|Trop dur et âpre cru, il devient rosé et très parfumé cuit.|Gelée, pâte de coing, tajine d'agneau|Comme une grosse poire bosselée, jaune et duveteuse.|Âpre cru, parfumé et miellé cuit.
->Raisin|PE|grape|#7aa23c|8-11|Au frais, une semaine. Le sortir une heure avant.|Laver juste avant de manger.|Donne de l'énergie rapide grâce à ses sucres. La peau, surtout noire, contient des polyphénols antioxydants.
-Chasselas|#c9c25a|cq|de,ju,ta||Petit, doré et juteux, peau fine.|Nature, avec une volaille, tarte|Petits grains ronds et dorés.|Sucré, fin et miellé.
-Muscat|#4d3560|cq|de,ju,cr||Parfum musqué très intense.|Nature, avec fromage, foie gras|Grains noir bleuté, peau épaisse.|Musqué, très parfumé.
-Italia|#bccb62|cq|cr,ta||Gros grains charnus, légèrement musqués.|Nature, brochettes fruits et fromage|Gros grains ovales, jaune-vert.|Doux, légèrement musqué.
-Rosé, rouge sans pépins|#b34d5f|cq,ap|cr,ro||Croquant et sucré, facile pour les enfants en coupant les grains en long.|Goûter, rôti avec feta, salade|Grains allongés roses ou rouges, sans pépins.|Sucré et croquant.
-Noir (Lavallée, Ribol)|#37284f|cq|ro,de,ju||Gros grains croquants, saveur douce.|Plateau de fromages, cailles aux raisins|Gros grains ronds, noir bleuté.|Doux, peu acide.
->Figue|PE|fig|#5d3560|7-10|2 jours au frais, elle est très fragile.|Elle se mange avec la peau. Une petite goutte à la base est un signe de maturité.|Riche en fibres, elle favorise le transit. Apporte du potassium et du calcium. Assez sucrée.
-Noire ou violette|#4f2f55|cq,ap|ta,ro,co,cr||Sucrée, chair rouge et parfumée.|Avec chèvre et miel, tarte, rôtie, magret|En goutte, peau violet foncé, chair rouge.|Sucré, notes de fruits rouges et de miel.
-Blanche ou verte|#a9b95b|cq|co,ta,cr||Plus douce, peau fine.|Nature, confiture, jambon cru|En goutte, peau verte, chair rosée.|Doux et miellé.
->Kaki|PE|tomato|#ee7a1f|10-1|Laisser mûrir à température ambiante.|Vérifier la variété : l'une se mange molle, l'autre ferme.|Source de fibres et riche en bêta-carotène (vitamine A). Apporte aussi de la vitamine C.
-Muscat (Hachiya)|#ea6a1c|cq|de,co,ju|cr|À manger très mûr, presque gélatineux. Ferme, il est astringent.|À la cuillère, smoothie, mousse|Rond et pointu, orange vif, peau fine et molle.|Très sucré, abricot et vanille.
-Persimon, Fuyu|#f08a2a|cq,cr|ap,ro,de|co|Se croque ferme, comme une pomme. Doux et sucré.|Salade roquette-feta, carpaccio, goûter|Forme de tomate carrée, orange, ferme.|Doux, entre mangue et abricot.
->Grenade|PE|pome|#c22b45|9-1|Plusieurs semaines au frais.|L'ouvrir et l'égrener dans un saladier d'eau, sans éclaboussures.|Riche en polyphénols antioxydants et source de fibres quand on mange les grains. Apporte de la vitamine K.
-Grenade||cr,ju|cq,as,de||Grains juteux, sucrés et acidulés.|Taboulé, houmous, caviar d'aubergine, yaourt|Ronde, écorce rouge et dure, grains rubis.|Sucré et acidulé.
->Rhubarbe|PE|rhub|#cf4f63|4-7|3 à 4 jours au frais, ou en tronçons au congélateur.|Ne manger que les tiges : les feuilles sont toxiques.|Riche en fibres, elle favorise le transit, et peu calorique avant l'ajout de sucre. À limiter en cas de calculs rénaux.
-Rhubarbe||co,ta|de,mi|cq|Très acide, à adoucir avec du sucre ou des fraises.|Compote, tarte meringuée, crumble fraise-rhubarbe|Longues tiges roses à vertes.|Très acide et végétal.
->Pêche|NO|stone|#f2a05a|6-9|À température ambiante, puis au frais une fois mûre.|Pour peler : 30 secondes dans l'eau bouillante.|Désaltérante et peu calorique. Apporte de la vitamine C, des fibres et du bêta-carotène pour la jaune.
-Jaune|#f2a04a|ta,cq|ro,de,co,gr||Chair ferme, sucrée et acidulée, tient à la cuisson.|Tarte, rôtie au romarin, confiture|Ronde, veloutée, jaune et rouge.|Sucré et acidulé.
-Blanche|#f3c3b0|cq|ju,cr,de|ta|Très juteuse et parfumée, plus fragile.|Nature, soupe de pêches, pêche Melba|Ronde, veloutée, rose pâle, chair blanche.|Délicat et très parfumé.
-Plate|#f1b89a|cq|cr,ap||Petite, très douce, facile à manger à la main.|Goûter, salade à la burrata|Aplatie comme un galet, rose pâle.|Très doux et sucré.
-De vigne (sanguine)|#8f2d45|co,de|cq,ta,ro||Chair rouge, goût prononcé, en fin d'été.|Confiture, pochée au vin, tarte|Peau grise et duveteuse, chair rouge sang.|Intense, notes de fruits rouges.
->Nectarine, brugnon|NO|stone|#d9492f|6-9|À température ambiante, puis au frais une fois mûre.|Peau lisse, inutile de la peler.|Désaltérante et peu calorique. Apporte de la vitamine C et des fibres, surtout avec la peau.
-Jaune|#df5a30|cq,ta|gr,ro,cr||Ferme et acidulée, parfaite grillée.|Tarte, plancha, salade avec jambon cru|Lisse et brillante, rouge et jaune.|Sucré et acidulé.
-Blanche|#e2767a|cq|cr,ju,de||Sucrée, douce et juteuse.|Nature, salade de fruits, carpaccio|Lisse, rose-rouge, chair blanche.|Doux et parfumé.
->Abricot|NO|stone|#f29a36|6-8|À température ambiante, 2 à 3 jours.|Cuit, il devient plus acide : goûter avant de sucrer.|Riche en bêta-carotène (vitamine A), utile à la vue et à la peau. Source de fibres et de potassium.
-Bergeron|#ee8a35|ta,co|cq,de,ro||Ferme, sucré et acidulé, le meilleur pour la cuisson.|Tarte, confiture, clafoutis, tajine|Allongé, orange avec une joue rouge.|Équilibré, sucré et acidulé.
-Orangé de Provence (Polonais)|#f2a545|co,ta|de,ro|cq|Acidulé et charnu, fait pour la cuisine.|Confiture, tarte, abricots rôtis|Moyen, orange marbré de rouge.|Acidulé.
-Rouge du Roussillon|#ec7c3a|cq,co|ta,de||Petit, taché de rouge, sucré et parfumé.|Nature, confiture, clafoutis|Petit, orange piqueté de rouge.|Sucré et très parfumé.
-Orangered|#e9683a|cq|ta,ro,de||Précoce, orange vif, sucré et juteux.|Nature, rôti au miel, salade de fruits|Gros, orange foncé à joue rouge.|Sucré et juteux.
->Cerise|NO|cherry|#a81c2e|5-7|Au frais, 2 à 3 jours, avec les queues.|Laver sans retirer la queue, sinon elle se gorge d'eau.|Contient des polyphénols antioxydants, de la vitamine C et des fibres. Assez sucrée.
-Burlat|#8e1a2c|cq|de,co||Précoce, rouge foncé, tendre et très juteuse.|Nature, clafoutis, soupe de cerises|Ronde, rouge pourpre à presque noire.|Sucré et doux.
-Summit, Bigarreau|#b5283a|cq,de|co,ta,cr||Grosse, ferme, croquante et sucrée.|Clafoutis, forêt-noire, nature|Grosse, en cœur, rouge brillant.|Sucré, peu acide.
-Napoléon|#e59a70|cq|de,co||Jaune et rose, ferme, sucrée-acidulée.|Nature, cerises à l'eau-de-vie|Jaune et rose.|Sucré et acidulé.
-Griotte, Montmorency|#cf2533|co,de|ta,mi|cq|Acide, pour la cuisine.|Confiture, tarte, sauce pour canard|Petite, rouge clair et translucide.|Très acide.
->Prune|NO|plum|#5d3a78|7-9|À température ambiante, puis quelques jours au frais.|La fine pellicule blanche est naturelle, c'est un signe de fraîcheur.|Riche en fibres et en sorbitol, elle favorise le transit : ne pas en abuser d'un coup. Apporte de la vitamine K.
-Mirabelle|#f0b52f|ta,co|cq,de,po||Petite, dorée, très sucrée. Spécialité de Lorraine.|Tarte, confiture, clafoutis, avec du porc|Petite, ronde, jaune doré, piquetée de rose.|Très sucré et miellé.
-Reine-claude|#a3b34a|cq,co|ta,de||Verte, la plus parfumée et juteuse.|Nature, confiture, tarte|Ronde, vert-jaune, voile blanc.|Très sucré et parfumé.
-Quetsche|#463363|ta,co|de,mi|cr|Ferme, acidulée, peu juteuse : elle ne détrempe pas la pâte.|Tarte alsacienne, confiture, chutney|Allongée, bleu-violet, voile blanc.|Acidulé et corsé.
-Prune d'Ente|#5c355e|de,co|cq,mi||C'est elle qui donne les pruneaux d'Agen.|Far, tajine, confiture|Ovale, rose violacé.|Sucré et parfumé.
-Américano-japonaise (rouge, noire, jaune)|#a52f45|cq|cr,ro,ta||Grosse, très juteuse, sucrée à peau acidulée.|Nature, rôtie, salade de fruits|Grosse et ronde, rouge, noire ou jaune, brillante.|Sucré, peau acidulée.
->Fraise|RO|straw|#dc2f36|4-9|La manger le jour même, ou 24 heures au frais. La sortir avant.|Laver rapidement avant d'équeuter, jamais l'inverse.|Riche en vitamine C et peu calorique. Apporte de la vitamine B9 et des fibres. Peut provoquer des réactions chez les personnes sensibles.
-Gariguette|#e04632|cq,de|ta,cr||Allongée, acidulée et parfumée, la première du printemps.|Nature, tarte, fraisier|Allongée et fine, rouge orangé vif.|Acidulé et parfumé.
-Ciflorette|#e2523a|cq|de,ta|co|Allongée, sucrée et très parfumée, fragile.|Nature, avec chantilly, pavlova|Longue, rouge orangé brillant.|Sucré et très aromatique.
-Mara des bois|#c62433|cq,de|ta,ap|co|Parfum de fraise des bois.|Nature, pavlova, tartare de fraises|Petite à moyenne, rouge vif.|Fraise des bois, intense.
-Charlotte|#cf2a34|cq|de,ta,ju||Ronde, sucrée, goût proche de la fraise des bois.|Nature, charlotte, salade de fruits|En cœur, rouge brillant.|Sucré, notes de fraise des bois.
-Ronde (Clery, Darselect…)|#d62a30|ta,de|cq,co,ju||Ferme et brillante, se tient bien sur un gâteau.|Tarte, fraisier, confiture, smoothie|Grosse et régulière, rouge brillant.|Sucré, peu acide.
->Framboise|RO|berry|#d63a62|6-10|24 à 48 heures au frais, en une seule couche.|Ne pas la laver, ou très vite : elle se gorge d'eau.|Riche en fibres et source de vitamine C, avec peu de calories.
-Framboise||cq,de|ta,co,ju||Parfumée et acidulée. Se congèle très bien à plat.|Tarte, coulis, macaron, confiture|Petite, rouge-rose, creuse et veloutée.|Sucré, acidulé et parfumé.
->Myrtille|RO|blue|#46548f|6-9|Une semaine au frais.|Farinées, elles ne tombent pas au fond du gâteau.|Riche en anthocyanes, des pigments antioxydants. Source de fibres et de vitamine K.
-Myrtille||cq,de|co,ta,ju||Douce et légèrement acidulée.|Muffins, pancakes, tarte, porridge|Petite et ronde, bleu-violet, voile blanc.|Doux, légèrement acidulé.
->Mûre|RO|berry|#3c2542|7-10|1 à 2 jours au frais.|Passer le coulis au tamis pour retirer les grains.|Riche en fibres et en antioxydants, source de vitamine C et K.
-Mûre||co,ta|cq,de,ju||Sucrée et acidulée, pépins présents.|Gelée, crumble pomme-mûre, coulis|Grappe de petits grains noirs et brillants.|Sucré et acidulé.
->Groseille, cassis|RO|blue|#cf2a34|6-8|2 à 3 jours au frais, en grappe.|Égrapper avec une fourchette.|Le cassis est très riche en vitamine C. La groseille apporte des fibres et de la vitamine C.
-Groseille rouge|#d52a32|co|ta,de,as,ju||Très acide et riche en pectine.|Gelée, tarte meringuée, sauce pour gibier|Petites baies rouges et translucides en grappe.|Très acidulé.
-Cassis|#34234c|co|de,ju,ta|cq|Puissant, acide et tannique.|Gelée, sorbet, coulis, crème de cassis|Petites baies noires en grappe.|Puissant, acide et un peu âpre.
-Groseille à maquereau|#a9b95c|co,as|ta,cq||Grosse, translucide et acidulée.|Sauce pour le maquereau, confiture, crumble|Grosse baie verte ou rouge, veinée.|Acidulé, plus doux à maturité.
->Orange|AG|citrus|#f28a1e|11-5|Une semaine à température ambiante, deux au frais.|Non traitée, pour utiliser le zeste.|Riche en vitamine C et source de vitamine B9. Entière, elle apporte des fibres que le jus n'a presque plus.
-Navel (de table)|#f28a1e|cq|cr,de,ap||Sans pépins, facile à éplucher et charnue.|Nature, salade à la cannelle, carpaccio|Ronde, avec un petit nombril à la base.|Sucré, légèrement acidulé.
-Maltaise|#ee7a2c|cq,ju|de,cr||Demi-sanguine de Tunisie, douce et parfumée.|Nature, jus, sauce maltaise|Ovale, orange parfois teintée de rouge.|Doux, parfumé et peu acide.
-Valencia (à jus)|#f3982c|ju|de,as|cq|Peau fine et beaucoup de jus.|Jus, gâteau à l'orange, sauce|Ronde et lisse, peau fine.|Sucré et acidulé, très juteux.
-Sanguine (Tarocco, Moro)|#c53a2c|ju,cr|cq,de||Chair rouge, notes de fruits rouges.|Salade de fenouil, jus, tarte|Orange tachée de rouge, chair rouge.|Acidulé, notes de fruits rouges.
-Amère (bigarade)|#ec7e1c|co|as,mi|cq|Immangeable nature, parfaite cuite. Saison très courte en janvier-février.|Marmelade, canard à l'orange|Peau épaisse et rugueuse, orange vif.|Très amer et acide.
->Clémentine, mandarine|AG|citrus|#f2791a|10-2|Une semaine au frais, en couche aérée.|Avec ses feuilles, l'aspect des feuilles indique la fraîcheur.|Source de vitamine C, pratique en goûter et peu calorique.
-Clémentine (Corse)|#f2791a|cq|de,ju,cr,co||Sans pépins ou presque, acidulée.|Goûter, gâteau, confiture, crème|Petite et ronde, orange brillant, souvent feuillue.|Sucré et acidulé.
-Mandarine|#f08c22|cq|ju,co,de||Plus parfumée, avec pépins.|Nature, sorbet, marmelade|Petite, aplatie, peau lâche.|Très parfumé et sucré.
-Nadorcott, Orri (tardives)|#ee6a1c|cq,ju|cr||Très juteuses, prennent le relais en fin d'hiver.|Nature, jus, salade d'agrumes|Aplatie, orange foncé, peau fine.|Sucré, vif et juteux.
->Citron|AG|citrus|#f3d432|1-12|Deux semaines et plus au frais.|Le rouler sous la paume avant de le presser.|Riche en vitamine C. Son jus aide à mieux absorber le fer des végétaux et permet de moins saler. Son acidité peut attaquer l'émail des dents.
-Jaune|#f3d432|as,de|ju,co,mi||Acide et frais. Choisir non traité pour le zeste.|Tarte au citron, poisson, vinaigrette|Ovale, jaune vif.|Acide et frais.
-Vert|#86b53a|as,ju|de,ap||Plus parfumé, sans pépins ou presque.|Ceviche, guacamole, mojito, curry|Petit et rond, vert brillant.|Acide et très parfumé.
-De Menton|#f5d94c|de,as|co,cr||Peu amer, zeste très parfumé, se mange même en fines tranches.|Tarte, carpaccio, confit|Gros, jaune vif, peau épaisse, souvent feuillu.|Peu amer, acidité douce.
-Caviar|#a8b060|as|ap|co|Petites perles acidulées qui éclatent en bouche.|Huîtres, saint-jacques, tartare|Petit et allongé, perles à l'intérieur.|Acidulé, notes de pamplemousse.
-Combava|#5d9440|as||cq,ju|On utilise surtout le zeste et les feuilles, très puissants.|Rougail, curry thaï, marinade|Petit, vert, peau très bosselée.|Puissant, citronnelle et citron vert.
-Yuzu|#e8cf3a|as,de|ju||Entre mandarine, citron et pamplemousse. Rare et cher, garder le zeste.|Vinaigrette, crème, poisson cru|Rond, jaune, peau bosselée.|Mandarine, citron et pamplemousse.
-Cédrat|#e2d44a|co|as,de|ju|Très peu de jus, c'est l'écorce épaisse qu'on utilise.|Écorce confite, marmelade, copeaux|Très gros, jaune, écorce épaisse et bosselée.|Doux et parfumé, peu acide.
-Bergamote|#cfd04a|as,de|co|cq|Parfum du thé Earl Grey, jus amer et acide.|Crème, sablés, vinaigrette|Ronde, jaune-vert et lisse.|Acide, amer et floral.
->Pomelo, pamplemousse|AG|citrus|#ee8f6a|11-5|10 jours au frais.|Il interagit avec certains médicaments : en cas de traitement, demander à son pharmacien.|Riche en vitamine C et peu calorique. Attention : il modifie l'effet de certains médicaments, demander à son pharmacien.
-Pomelo rose ou rouge|#ee7b62|cq,cr|ju,de||Doux et juteux, peu amer.|Salade avocat-crevettes, jus, grillé au sucre|Gros et rond, peau jaune rosé, chair rose ou rouge.|Doux, légèrement amer.
-Pomelo blanc ou jaune|#f0d56a|ju|cq,cr||Plus amer et plus acide.|Jus, salade, cocktail|Gros et rond, peau et chair jaunes.|Amer et acide.
->Kumquat|AG|plum|#f2952a|11-3|Une à deux semaines au frais.|Le rouler entre les doigts, puis le manger entier avec la peau.|Source de vitamine C et de fibres, car on le mange avec la peau.
-Kumquat||co,cq|ap,mi,as,de||Peau sucrée, chair acide.|Confit, marmelade, canard, salade|Comme une mini-orange ovale.|Peau sucrée, chair acide.
->Kiwi|EX|kiwi|#86ad3a|11-5|Au frais. Pour le faire mûrir : à côté d'une pomme.|Cru, il fait tourner les laitages et empêche la gélatine de prendre.|Très riche en vitamine C : un seul fruit couvre une grande partie des besoins de la journée. Riche en fibres, il favorise le transit. Allergie possible.
-Vert (Hayward)|#86ad3a|cq|de,ju,cr,co||Acidulé, le plus tonique.|À la cuillère, salade de fruits, smoothie, tarte minute|Ovale, peau brune et duveteuse, chair verte.|Acidulé et frais.
-Jaune (gold)|#e6c03a|cq|cr,ju,de|co|Plus sucré, peu acide, peau lisse.|Goûter des enfants, carpaccio, salsa avec poisson|Ovale, peau lisse et bronze, chair jaune.|Doux et sucré, notes tropicales.
-Rouge|#b8484a|cq|cr,de|co|Cœur rouge, notes de fruits rouges, saison courte.|Nature, décor de pavlova|Peau brune et lisse, cœur rouge.|Sucré, notes de fruits rouges.
-Kiwaï (mini-kiwi)|#7d9f3f|cq,ap|cr,de||Taille d'une grosse baie, se mange entier avec la peau. En septembre-octobre.|Nature, brochettes, décor de tarte|Petite baie verte et lisse, sans duvet.|Sucré et acidulé.
->Banane|EX|banana|#f2cf3e|1-12|À température ambiante, seule.|Trop mûre : la congeler en rondelles pour un smoothie ou une glace.|Donne de l'énergie et apporte du potassium et de la vitamine B6. Pratique avant le sport. Plus elle est mûre, plus elle est sucrée.
-Dessert (Cavendish)|#f2cf3e|cq,de|ju,po||Douce et fondante. Très mûre, elle remplace une partie du sucre.|Banana bread, flambée, milk-shake, pancakes|Longue et courbée, jaune.|Doux et sucré.
-Frécinette|#ecc137|cq|po,de||Mini-banane très sucrée et parfumée.|Goûter, flambée entière, brochettes|Toute petite, jaune, peau fine.|Très sucré et parfumé.
-Rose|#b2604d|cq|de,po||Chair crème légèrement framboisée.|Nature, salade de fruits exotiques|Courte, peau rose à pourpre.|Doux, légèrement framboisé.
-Plantain|#b7b04a|po,fr|va,mi,ap|cq|Toujours à cuire. Verte : salée et farineuse. Noire : sucrée.|Alloco, bananes pesées, chips|Grosse et anguleuse, verte, jaune ou noire.|Neutre verte, sucré bien mûre.
->Ananas|EX|pine|#eeb62f|1-12|À température ambiante, puis coupé au frais 2 à 3 jours.|Il est mûr si une feuille du centre se détache facilement.|Source de vitamine C et de manganèse. Frais, il contient de la bromélaïne, une enzyme qui aide à digérer les protéines.
-Cayenne, Extra Sweet|#eeb62f|cq,de|gr,ju,mi,co||Juteux et sucré.|Rôti à la vanille, porc au caramel, carpaccio|Gros et ovale, écorce verte à orangée.|Sucré et acidulé.
-Victoria|#f0a52c|cq|de,ro,gr||Petit, le plus parfumé, cœur tendre qui se mange. Réunion et Maurice.|Nature, rôti entier, carpaccio|Petit, écorce jaune doré.|Très sucré et parfumé.
-Pain de sucre|#b9c45a|cq,ju|cr,gr||Reste vert à maturité, chair blanche, très peu acide.|Nature, jus, salade|Allongé et conique, écorce verte, chair blanche.|Très doux, presque sans acidité.
->Mangue|EX|mango|#e8853a|1-12|À température ambiante jusqu'à maturité, puis au frais.|Se fier au toucher et au parfum, pas à la couleur.|Riche en vitamine C et en bêta-carotène (vitamine A). Apporte aussi des fibres.
-Kent|#df7a3c|cq,cr|de,ju,ap||Sans fibres, juteuse et sucrée.|Tartare avocat-mangue, carpaccio, pavlova|Grosse et ovale, verte avec du rouge.|Sucré et fondant.
-Keitt|#8fae4a|cq,cr|de,ju||Reste verte même mûre, chair ferme, peu fibreuse.|Salade thaï, carpaccio, mousse|Grosse, verte même mûre.|Sucré, légèrement acidulé.
-Amélie|#dba13f|cq,ju|de,co||Chair orange, fondante et acidulée, au printemps.|Nature, sorbet, smoothie|Ronde, vert-jaune, chair orange.|Parfumé, notes d'abricot.
-Verte (non mûre)|#79a648|cr,as|mi,ap|de|Ferme et acide, utilisée comme un légume.|Som tam, achards, rougail, chutney|Ferme, verte, chair pâle.|Acide et végétal.
->Avocat|EX|avocado|#4d6b35|10-5|À température ambiante jusqu'à maturité. Coupé : citron et film au contact.|Pour l'accélérer, l'enfermer avec une banane ou une pomme.|Riche en bonnes graisses insaturées, comme l'huile d'olive, et en fibres. Source de potassium et de vitamine E. Nourrissant, donc assez calorique.
-Hass|#3f3b33|ap,cr|as,de,ju|mi|Peau noire et granuleuse, chair crémeuse au goût de noisette.|Guacamole, toast, houmous d'avocat, mousse choco|Ovale, peau granuleuse, verte puis noire.|Beurré, noisette.
-Fuerte, Bacon, Ettinger|#5d8a3f|cr|ap,ju|mi|Peau lisse et verte, plus léger et moins gras.|Avocat-crevettes, salade, makis|En poire, peau verte, fine et lisse.|Doux et plus léger.
->Litchi|EX|plum|#cf5a5c|11-2|À température ambiante 2 jours, puis au frais.|Pour un jeune enfant, retirer le noyau et couper le fruit.|Riche en vitamine C. Assez sucré. Ne pas en manger de grandes quantités à jeun, surtout les enfants.
-Litchi||cq|de,ju,cr||Parfum de rose, chair translucide.|Nature, salade exotique, sorbet, crevettes|Petit, écorce rose-rouge et rugueuse, chair blanche.|Sucré, rose et raisin.
->Fruit de la passion|EX|passion|#5f2f5e|1-12|Une semaine à température ambiante.|Fripé, il est à point.|Très riche en fibres grâce à ses graines. Apporte de la vitamine C et du bêta-carotène.
-Violet|#5f2f5e|de,ju|cq,as||Très parfumé et acidulé.|Pavlova, coulis, cocktail, sauce saint-jacques|Petit et rond, peau violette, pulpe jaune à graines.|Acidulé et très parfumé.
-Grenadille|#e39a3a|cq|de,ju||Coque orange, pulpe plus douce et sucrée.|À la cuillère, yaourt, salade de fruits|Ronde, coque orange et lisse, pulpe grise.|Doux et floral.
->Papaye|EX|mango|#ec8a3c|1-12|À température ambiante, puis au frais une fois mûre.|Un filet de citron vert relève beaucoup son goût.|Très riche en vitamine C, source de bêta-carotène. Fraîche, elle contient de la papaïne, une enzyme. La papaye verte est déconseillée pendant la grossesse.
-Mûre (Solo)|#ee9440|cq,ju|cr,de|mi|Douce et fondante, peu acide.|Au citron vert, smoothie, avec jambon cru|En poire, jaune orangé, graines noires.|Doux, peu acide.
-Verte|#7fa64c|cr|ga,mi|cq|Croquante, utilisée comme un légume.|Som tam, gratin, achards|Ferme, peau verte, chair blanche.|Neutre et frais.
->Fruit du dragon (pitaya)|EX|dragon|#d93a78|6-12|Quelques jours au frais.|Servir bien froid avec du citron vert.|Riche en eau et en fibres, peu calorique. La variété rouge contient des pigments antioxydants et peut colorer les urines, sans gravité.
-Pitaya||cq|ju,cr,de|mi|Chair blanche ou rouge, rafraîchissante. La rouge et la jaune ont plus de goût.|Smoothie bowl, salade de fruits, carpaccio|Rose vif à écailles vertes, chair à petites graines noires.|Doux et discret, entre kiwi et poire.
->Melon|EX|melon|#f09a4a|6-9|À température ambiante, puis au frais une fois mûr.|Lourd, parfumé, avec un pédoncule qui se craquelle : il est mûr.|Riche en eau et peu calorique. Le melon orange est riche en bêta-carotène (vitamine A). Apporte aussi de la vitamine C et du potassium.
-Charentais|#f09a4a|cq,cr|ap,so,ju||Chair orange, très parfumée.|Avec jambon cru, soupe froide à la menthe, billes|Rond, vert-gris, côtes marquées, chair orange.|Sucré et très parfumé.
-Canari (jaune)|#f0d445|cq|cr,ju,ap||Chair blanche, juteuse et douce.|Salade de fruits, smoothie, feta-menthe|Ovale, jaune vif, chair blanche.|Doux et frais.
-Galia|#cfc06a|cq|cr,ap||Peau brodée, chair verte sucrée.|Nature, brochettes, salade|Rond, peau brodée jaune-vert, chair verte.|Sucré, légèrement musqué.
-Piel de sapo|#5f8444|cq|cr,ju||Peau verte, chair blanche très juteuse, bonne conservation.|Nature, carpaccio, gaspacho|Ovale, vert foncé tacheté, chair blanche.|Doux et très juteux.
->Pastèque|EX|water|#e0404a|6-9|Entière : une semaine. Coupée : 2 jours au frais.|Une tache jaune sur la peau est un bon signe de maturité.|Composée d'environ 90 % d'eau, elle hydrate et contient peu de calories. Apporte du lycopène, un antioxydant.
-Rouge|#e0404a|cq,ju|cr,ap,gr||Très désaltérante.|Salade pastèque-feta, jus, brochettes, gaspacho|Grosse, écorce verte, chair rouge.|Sucré et frais.
-À confiture (gigérine)|#b7cf8a|co||cq|Chair verte et ferme, sans goût crue.|Confiture citron-vanille, fruits confits|Ronde, écorce verte marbrée, chair pâle.|Neutre, il prend le goût du sucre et des épices.
->Noix de coco|EX|coco|#7a5136|1-12|Entière : quelques semaines. Ouverte : 3 jours au frais.|La secouer : on doit entendre l'eau.|Très énergétique et riche en fibres. Elle contient beaucoup de graisses saturées, à consommer en petite quantité.
-Noix de coco||de,ap|mi,ju,cq||Chair ferme et grasse.|Rochers, curry, copeaux grillés, flan|Coque brune et fibreuse, chair blanche.|Doux, lacté et un peu sucré.
->Physalis|RO|plum|#f0a52e|8-12|Plusieurs semaines dans son enveloppe.|Retirer l'enveloppe et rincer, le fruit est un peu collant.|Source de vitamine C et de bêta-carotène, peu calorique.
-Physalis||cq,de|ap,co,cr||Petit fruit orange acidulé dans une lanterne de papier.|Décor, trempé au chocolat, salade|Petite baie orange dans une enveloppe de papier.|Acidulé, entre tomate et ananas.
->Châtaigne, marron|SE|nut|#7b4426|10-12|Au frais, une semaine. Elle se dessèche vite.|Inciser la peau avant cuisson, sinon elle éclate.|Riche en amidon, elle donne une énergie durable. Source de fibres, de potassium et de vitamine B6. Naturellement sans gluten.
-Châtaigne||ro,mi|so,pu,de,fa|cr|Farineuse et sucrée.|Grillées, velouté, dinde farcie, crème de marrons|Coque brune et brillante, chair crème.|Doux, sucré et farineux.
->Noix, noisette, amande|SE|nut|#b08a5a|8-12|Sèches : plusieurs mois. Fraîches : quelques jours au frais.|Les torréfier 8 minutes au four pour révéler le goût.|Riches en bonnes graisses, en fibres et en magnésium. Une petite poignée par jour suffit, car elles sont caloriques. Allergènes à signaler, et pas de fruits entiers avant 5 ans : risque d'étouffement.
-Noix|#b8935f|ap,de|cr,ta,as||Fraîche en septembre-octobre : retirer la peau, elle est amère.|Salade d'endives, gâteau, pesto, fromage|Coque ronde et ridée, cerneau beige.|Doux, boisé, un peu amer.
-Noisette|#a56a36|de,ap|as,so||Croquante et douce.|Praliné, crumble, velouté de courge|Petite coque ronde et brune.|Doux et beurré.
-Amande fraîche|#a9bf7a|cq,ap|cr,de||Coque verte et veloutée, en début d'été.|Nature, salade d'été, avec abricots|Coque verte et veloutée, amande blanche.|Délicat et laiteux.
+>Pomme de terre|RA|tuber|#d9b36a|1-12|Au sec, au frais et dans le noir, jamais à côté des oignons.|Retirer les germes et toute partie verte. Démarrer la cuisson à l'eau froide salée.|Apporte de l'énergie grâce à l'amidon, du potassium et de la vitamine B6. Elle contient aussi de la vitamine C, mieux gardée avec une cuisson à la vapeur et la peau.|choix:Bien brossée, la peau se garde au four ou à la vapeur. L'éplucher pour une purée, un gratin ou des frites classiques.
+Bintje|#dcb968|pu,fr,so|ro,ga|va,cr|Chair farineuse, riche en amidon. Elle s'écrase très bien mais se défait à l'eau.|Purée maison, frites, potage, hachis parmentier|Ovale, peau jaune et lisse, chair jaune pâle.|Doux et neutre, il prend bien le beurre et les sauces.|
+Agria|#e0b04a|fr,pu|ro,ga,so|cr|Chair bien jaune et farineuse, qui dore et croustille.|Frites, potatoes, purée, pommes de terre au four|Grosse et allongée, peau jaune, chair bien jaune.|Franc et légèrement sucré.|
+Agata|#e3c47c|ro,ga|va,mi,po|fr|Peau fine, chair fondante et douce. Elle absorbe bien les sauces.|Pommes de terre au four, gratin, plat mijoté|Ovale régulière, peau jaune très lisse, chair jaune clair.|Doux et discret.|
+Amandine|#e2c070|va,cr|po,ro|pu,fr|Chair très ferme et fine, petit goût d'amande, peau mince.|Salade de pommes de terre, raclette, poisson vapeur|Longue et fine, peau claire très lisse, chair jaune pâle.|Fin, avec une note d'amande.|
+Annabelle|#dfba62|va,cr|po,ro|pu,fr|Chair ferme et jaune, longue et régulière, tient parfaitement.|Salade tiède, raclette, pommes sautées|Petite et allongée, peau et chair jaunes.|Doux et légèrement beurré.|
+Charlotte|#dcb45e|va,cr,po|ro,ga,mi|pu|La chair ferme passe-partout, au léger goût de noisette.|Raclette, pommes sautées, salade, tartiflette|Allongée, peau jaune lisse, chair jaune.|Léger goût de noisette.|
+Chérie|#c4575a|va,cr,po|ro,mi|pu,fr|Peau rouge, chair ferme et fondante.|Pommes rissolées, salade, raclette, papillote|Allongée, peau rose-rouge, chair jaune.|Fin et doux, un peu sucré.|
+Nicola|#e0bb66|va,cr|po,ga,mi|fr|Chair ferme, jaune et fine, au goût assez marqué.|Salade, gratin dauphinois, accompagnement de viande|Ovale allongée, peau jaune, chair jaune soutenu.|Assez marqué, légèrement beurré.|
+Ratte|#cfa35a|va,po|ro,cr,pu|fr|Petite et allongée, chair ferme au goût de châtaigne. Donne une purée d'exception si elle est bien beurrée.|Purée fine, rissolées avec la peau, poisson|Petite, en forme de doigt un peu courbé, peau beige.|Châtaigne et noisette.|garder:La brosser et la cuire avec sa peau, très fine. Pour une purée, la peler après cuisson.
+Roseval|#b94f5c|va,po|cr,ro,mi|fr,pu|Peau rose, chair veinée de rose, fine et un peu sucrée.|Pommes sautées, tajine, salade, papillote|Petite, peau rouge foncé, chair jaune veinée de rose.|Fin et légèrement sucré.|
+Pompadour|#dcb769|va,cr,po|ro,ga|pu,fr|Chair ferme, jaune et savoureuse, cultivée surtout en Picardie.|Salade, raclette, pommes sautées|Oblongue et régulière, peau claire, chair jaune.|Savoureux, notes de beurre.|
+Belle de Fontenay|#dbb45c|va,cr|po,ro|pu,fr|Variété ancienne, chair ferme au goût beurré.|Pommes vapeur, salade, légumes nouveaux|Petite, courbée, peau jaune fine.|Beurré, avec une note de noisette.|
+Franceline|#c15a5c|va,po|cr,ro,mi|fr|Peau rouge, chair ferme et fondante.|Rissolées, ragoût, raclette|Allongée, peau rouge, chair jaune clair.|Doux et équilibré.|
+Corne de gatte|#c98a7c|va,cr|po,ro|pu,fr|Petite, tordue, peau rosée, chair très ferme au goût de noisette.|Salade, cuisson avec la peau, accompagnement raffiné|Petite et biscornue, peau rosée.|Noisette, assez prononcé.|garder:La brosser et la cuire entière avec sa peau. Trop tordue pour être épluchée facilement.
+Gourmandine|#dfbd6c|va,cr|po,ro,mi|pu,fr|Chair ferme, peau fine, à cuire sans éplucher.|Salade, raclette, pommes vapeur|Ovale allongée, peau claire et brillante.|Doux et délicat.|
+Allians|#d9b154|va,po|cr,ro|pu|Chair ferme et bien jaune, garde un goût franc.|Pommes sautées, raclette, salade|Oblongue, peau et chair bien jaunes.|Franc et typé.|
+Monalisa|#e2c274|ro,ga|pu,va,mi,fr,po|cr|La polyvalente : chair fondante, ni trop ferme ni trop farineuse.|Gratin, four, purée, cuisine de tous les jours|Ovale, peau jaune lisse, chair jaune clair.|Doux, il plaît à tout le monde.|
+Samba|#dfbc66|ro,ga|pu,fr,mi|cr|Chair tendre, gros calibre, très pratique au four.|Pommes de terre farcies, gratin, purée|Ovale, gros calibre, peau jaune lisse.|Doux et discret.|
+Marabel|#e1bd5e|ro,pu|ga,va,mi|fr|Chair jaune fondante, douce et légèrement sucrée.|Purée, pommes au four, potée|Ovale, peau jaune lisse, chair bien jaune.|Doux, légèrement sucré.|
+Caesar|#dcba70|fr,pu|ro,so|cr|Gros calibre à chair tendre, facile à éplucher.|Frites, purée, potage|Grosse et allongée, peau claire.|Doux et neutre.|
+Manon|#dfb95f|fr|pu,ro|cr,va|Chair farineuse et claire, reconnue pour la frite.|Frites, potatoes, pommes noisette|Grosse et ovale, peau jaune, chair claire.|Doux, parfait une fois doré.|
+Victoria|#e0b85a|pu,fr|ro,ga,so|cr|Chair jaune et tendre, gros tubercules lisses.|Purée, frites, pommes au four|Ovale et lisse, peau et chair jaunes.|Doux et agréable.|
+Artemis|#e3c983|pu,ro|fr,ga,so|cr|Chair jaune pâle et tendre, peau fine.|Purée, four, soupe|Ovale, peau très lisse et brillante, chair pâle.|Doux et léger.|
+Désirée|#c6605f|ro,fr|pu,ga,mi,po|cr|Peau rouge et chair jaune clair, assez farineuse.|Potatoes, frites, rösti, gratin|Ovale, peau rouge-rose, chair jaune clair.|Assez marqué.|
+Laurette|#b9505a|fr,ro|pu,ga|cr|Peau rouge, chair jaune assez farineuse.|Frites, pommes au four, purée|Ovale, peau rouge, chair jaune.|Franc, légèrement sucré.|
+Vitelotte|#5a4070|pu,ap|va,ro,fr|ga|Chair violette au goût de châtaigne. Garder la peau à la cuisson pour fixer la couleur.|Purée violette, chips, salade colorée|Petite et bosselée, peau presque noire, chair violette.|Châtaigne, avec une note de noisette.|retirer:La cuire avec la peau pour garder la couleur, puis la peler encore tiède.
+Blue Belle|#b9a0a8|ro,pu|va,ga,mi,po|fr|Peau jaune tachée de violet, chair fondante au goût fin.|Pommes au four, purée, papillote|Ovale, peau jaune tachée de violet autour des yeux.|Fin et beurré.|
+Primeur (Noirmoutier, île de Ré)|#e6cb88|va,po|ro,cr|pu,fr,so|Récoltée avant maturité, peau si fine qu'on la frotte seulement. À manger dans les jours qui suivent, au frais.|Poêlée au beurre salé, vapeur, légumes nouveaux|Petite, peau très fine qui pèle toute seule.|Délicat et sucré, un peu salin selon le terroir.|garder:La frotter dans un torchon avec un peu de gros sel, puis la rincer.
+>Patate douce|RA|tuber|#d9743a|9-3|À température ambiante, au sec. Le réfrigérateur la durcit.|Au four, laisser la peau : elle protège la chair et garde le sucre.|Riche en fibres et source de potassium. La variété orange est très riche en bêta-carotène, que le corps transforme en vitamine A, utile à la vue et à la peau.|choix:Bien lavée, la peau se mange rôtie au four. La retirer pour une purée ou une soupe.
+Orange (Beauregard)|#d9743a|pu,ro,so|fr,ga,mi,de|cr|Chair moelleuse et sucrée, devient fondante. Les frites restent moins croustillantes qu'avec une pomme de terre.|Purée, velouté coco, frites au four, curry|Allongée, peau cuivrée, chair orange vif.|Sucré, entre la carotte et la courge.|
+Blanche|#e6d2ac|ro,fr|pu,mi,so|cr|Plus sèche et farineuse, goût proche de la châtaigne.|Frites, rôtie, gratin, mafé|Peau beige ou rosée, chair crème.|Châtaigne, moins sucré.|
+Violette|#6e4a86|pu,ro|fr,de,so|cr|Chair dense, peu humide, couleur spectaculaire.|Purée, chips, gnocchis, gâteau|Peau violette, chair violet intense.|Doux, notes de noisette et de châtaigne.|
+>Carotte|RA|root|#ec7a24|1-12|Au réfrigérateur, fanes coupées sinon elles la ramollissent.|Jeune ou bio : brosser suffit, pas besoin d'éplucher.|Très riche en bêta-carotène (vitamine A), utile à la vue et à la peau. Apporte aussi des fibres. Cuite avec un peu d'huile, son bêta-carotène est mieux absorbé.|choix:Couper les deux bouts. L'éplucher si elle est grosse ou non bio.
+Orange|#ec7a24|cr,mi,so|pu,ro,ju,po,de,ap||Sucrée et croquante, la base de la cuisine de tous les jours.|Râpées, pot-au-feu, purée, carrot cake|Conique ou cylindrique, orange vif.|Sucré et légèrement terreux.|
+Botte (fanes)|#f08a34|po,ro|cr,va,ap|so|Primeur, tendre et très douce. Les fanes se mangent.|Glacées au beurre, rôties entières, pesto de fanes|Fine, avec son feuillage vert frais.|Tendre, très doux et sucré.|garder:Frotter sous l'eau et laisser un peu de tige verte. Garder les fanes pour une soupe ou un pesto.
+Des sables|#ea7c2b|cr,va|pu,ro,ap,ju||Poussée dans le sable, peau fine, douce et juteuse.|Râpées, bâtonnets, vapeur, purée de bébé|Lisse, orange clair, souvent couverte de sable.|Doux et juteux.|garder:Bien rincer le sable et frotter, la peau est très fine.
+Jaune|#eec04a|ro,mi|cr,so,po||Goût doux, chair ferme qui tient à la cuisson.|Couscous, poêlée, légumes rôtis|Longue et jaune d'or.|Doux, légèrement sucré.|
+Blanche|#eadfc2|pu,so|ro,mi,po||Très douce, saveur discrète.|Velouté, purée fine, pot-au-feu|Ivoire, au collet parfois vert.|Très doux et discret.|
+Violette|#5e3560|cr,ro|ap,po|mi,so|Goût légèrement poivré. La couleur déteint sur tout le plat si on la mijote.|Carpaccio, chips, rôtie au miel|Violet foncé, au cœur souvent orange.|Sucré, avec une pointe poivrée.|
+>Panais|RA|root|#eaddb6|10-3|Au réfrigérateur, 1 à 2 semaines.|Retirer le cœur des gros panais, il est fibreux.|Riche en fibres et source de potassium et de vitamine B9. Assez énergétique et rassasiant.|choix:Petit et bio, le brosser suffit. Gros, l'éplucher et retirer le cœur s'il est dur.
+Panais||pu,ro,so|fr,mi,ga,cr||Sucré et anisé, goût proche de la noisette une fois rôti.|Velouté panais-poire, frites de panais, purée|Comme une grosse carotte couleur ivoire.|Sucré, notes d'anis et de noisette.|
+>Navet|RA|bulbroot|#b76a9a|10-5|Au réfrigérateur, une semaine. Les fanes se mangent en soupe.|Un navet lourd et petit est plus doux. Blanchir 2 minutes s'il est fort.|Peu calorique et riche en eau. Apporte de la vitamine C, du potassium et des fibres.|retirer:L'éplucher et couper les deux bouts.
+Violet (Nancy, Milan)|#b76a9a|mi,so|ro,po,pu||Goût franc, un peu piquant.|Pot-au-feu, navarin d'agneau, couscous|Rond ou aplati, blanc avec le haut violet.|Franc, un peu piquant.|
+Boule d'or|#e6bd46|ro,pu|mi,po,so||Chair jaune, la plus douce et sucrée des variétés.|Glacés au miel, purée, rôtis avec un canard|Rond, peau et chair jaune doré.|Doux et sucré.|
+Nouveau en botte|#d7a3c0|po|cr,va,mi,ro|so|Tendre et juteux, presque sans amertume.|Glacés au beurre, navarin printanier, carpaccio|Petit, blanc et rose, avec ses fanes vertes.|Délicat, légèrement poivré.|garder:Le laver et le brosser, la peau est fine. Garder un peu de tige.
+Daïkon (radis blanc)|#f2efe4|cr,mi|po,so,as||Long, croquant, légèrement piquant.|Pickles, râpé avec du poisson, bouillon japonais|Longue racine blanche et lisse.|Frais, légèrement piquant.|retirer:L'éplucher à l'économe, puis le couper ou le râper.
+>Betterave|RA|bulbroot|#8c1f4b|1-12|Crue : 2 semaines au frais. Cuite : 3 à 4 jours.|Cuire avec la peau et sans la piquer, elle s'épluche ensuite toute seule.|Source de vitamine B9, de fibres et de potassium. Naturellement riche en nitrates et en pigments antioxydants. Elle peut colorer les urines, c'est sans gravité.|retirer:Crue, l'éplucher avec des gants avant de la râper. À cuire, la laisser entière avec sa peau, puis la peler.
+Rouge crue|#8c1f4b|cr,ro|so,ju,mi,de||Goût terreux et sucré, croquante râpée.|Râpée à l'orange, rôtie entière, bortsch|Ronde, peau brun-rouge mate, chair pourpre.|Sucré et terreux.|
+Rouge cuite|#7a1a40|cr,ap|so,pu|fr|Prête à manger, fondante.|Salade betterave-chèvre, houmous rose, gaspacho|Peau fripée, chair pourpre brillante.|Doux, sucré et rond.|retirer:La peau s'enlève en frottant avec les doigts. Mettre des gants, elle tache.
+Chioggia|#d9557c|cr,ap|ro|mi,va|Anneaux roses et blancs qui s'effacent à la cuisson : la servir crue.|Carpaccio, salade graphique, pickles|Peau rose, anneaux roses et blancs à la coupe.|Doux, peu terreux.|
+Jaune|#e8a52e|cr,ro|va,so,ap||Plus douce, moins terreuse, ne tache pas.|Carpaccio, rôtie au thym, salade de feta|Peau orangée, chair jaune vif.|Doux et légèrement miellé.|
+Crapaudine|#4e1a30|ro|cr,pu||Variété ancienne à peau d'écorce, très sucrée et dense.|Entière en croûte de sel, rôtie au vinaigre|Longue, peau noire et rugueuse comme une écorce.|Très sucré et profond.|
+>Radis|RA|bulbroot|#dc3358|3-10|Sans les fanes, dans un linge humide, 3 à 4 jours.|Un bain d'eau glacée lui rend son croquant.|Très peu calorique et riche en eau. Apporte de la vitamine C et des composés soufrés comme tous les choux.|garder:Couper les fanes et la racine, puis bien laver.
+Rose|#dc3358|cq,ap|cr,po||Croquant, piquant léger. Les fanes font une très bonne soupe.|Radis-beurre, salade, poêlés au beurre|Petit, rond ou allongé, rose à bout blanc.|Frais, légèrement piquant.|
+Noir|#3a3436|cr,as|po,so,ap||Chair blanche au piquant marqué. Dégorger au sel pour l'adoucir.|Râpé à la crème, tartines, chips|Gros, peau noire et rugueuse, chair blanche.|Très piquant, proche du raifort.|choix:Bien le brosser. Garder la peau pour le piquant, la retirer pour plus de douceur.
+Green Meat|#7fb069|cr,ap|po||Vert dehors et dedans, croquant, un peu piquant.|Carpaccio, crudités, pickles|Allongé, peau et chair vertes.|Doux puis légèrement piquant.|choix:Bien le laver. La peau se mange, l'éplucher si elle est épaisse.
+Red Meat|#d84a78|cr,ap|po|mi|Cœur rose vif, saveur douce.|Carpaccio, salade d'hiver, apéritif|Rond, peau vert pâle, cœur rose vif.|Doux, peu piquant.|choix:Bien le laver. L'éplucher si la peau est épaisse.
+>Céleri-rave|RA|bulbroot|#dccfa5|9-3|Entier : 2 semaines au frais. Coupé : le citronner.|Plonger les morceaux dans l'eau citronnée, la chair noircit vite.|Peu calorique et riche en fibres. Source de potassium et de vitamine K. Le céleri est un allergène à signaler.|retirer:Couper les deux bouts, puis retirer la peau épaisse au couteau.
+Céleri-rave||cr,pu,so|ro,ga,fr,mi||Goût de céleri doux et de noisette. Plus léger que la pomme de terre.|Rémoulade, purée moitié pomme de terre, rôti entier|Grosse boule beige et bosselée, chair blanche.|Céleri doux et noisette.|
+>Topinambour|RA|tuber|#c08d6c|10-3|Au réfrigérateur, une semaine, car il se dessèche.|Cuire avec un peu de bicarbonate ou de sauge pour mieux le digérer. Commencer par une petite portion.|Riche en inuline, une fibre qui nourrit les bonnes bactéries de l'intestin, mais peut donner des gaz. Source de potassium et de fer.|choix:Bien brossé, il se cuit avec la peau. Pour une purée lisse, l'éplucher, plus facile après cuisson.
+Topinambour||so,po|pu,ro,ga,cr|fr|Goût d'artichaut et de noisette.|Velouté aux noisettes, poêlée, gratin|Noueux, peau beige rosé, chair blanche.|Artichaut et noisette.|
+>Rutabaga|RA|bulbroot|#d3a75b|10-3|2 à 3 semaines au frais.|Éplucher généreusement, la peau est épaisse.|Source de vitamine C, de potassium et de fibres, avec peu de calories.|retirer:Retirer la peau épaisse au couteau ou à l'économe, puis couper en morceaux.
+Rutabaga||mi,pu|so,ro,fr,ga||Entre le chou et le navet, chair jaune et sucrée.|Potée, purée avec carotte, frites au four|Gros et rond, jaune avec le haut violet.|Doux, entre le chou et le navet.|
+>Persil tubéreux|RA|root|#e8dcba|10-3|Au réfrigérateur, une semaine.|Brosser ou éplucher finement, comme une carotte.|Apporte des fibres, du potassium et de la vitamine C.|choix:Jeune, le brosser suffit. Sinon, l'éplucher finement.
+Persil racine||so,pu|ro,mi,po,cr||Racine blanche au goût de persil et de céleri.|Velouté, purée, pot-au-feu|Racine blanche et fine, comme un petit panais.|Persil et céleri.|
+>Salsifis|RA|root|#5c4a3c|10-3|Au réfrigérateur, quelques jours.|Mettre des gants : il colle et tache. Tremper aussitôt dans l'eau citronnée.|Riche en inuline, une fibre favorable au transit et à la flore intestinale. Apporte aussi du potassium.|retirer:Laver, puis éplucher à l'économe avec des gants et couper en tronçons.
+Salsifis||po,mi|ga,va,so|cr|Fondant, saveur douce entre asperge et artichaut.|Au jus de viande, persillade, gratin|Longue racine fine, peau brun-noir, chair blanche.|Doux, entre asperge et artichaut.|
+>Crosne|RA|tuber|#e6d8b2|11-3|3 à 4 jours au frais, il se dessèche vite.|Frotter au gros sel dans un torchon, inutile d'éplucher.|Apporte des fibres et du potassium. Ses sucres particuliers peuvent donner des gaz, commencer par une petite portion.|garder:Couper les deux bouts. Frotter au gros sel dans un torchon, puis rincer.
+Crosne||po|va,mi,ga||Petit tubercule en spirale, goût d'artichaut et de salsifis.|Sautés au beurre, avec une volaille, persillade|Petit tubercule blanc nacré, en spirale.|Artichaut et salsifis, un peu sucré.|
+>Cerfeuil tubéreux|RA|root|#a98a5e|10-2|Au réfrigérateur ou en cave fraîche.|Cuisson courte, 10 à 15 minutes.|Riche en amidon, il donne de l'énergie. Apporte aussi des fibres et du potassium.|retirer:L'éplucher finement, ou le cuire puis retirer la peau.
+Cerfeuil tubéreux||pu,po|so,ro||Légume rare, fin et sucré, goût de châtaigne.|Purée de fête, poêlée avec gibier ou saint-jacques|Petite racine conique, peau grise, chair crème.|Châtaigne, fin et sucré.|
+>Manioc|RA|tuber|#7a5640|1-12|Quelques jours au frais, ou épluché et congelé.|Toujours éplucher et bien cuire : cru, il est toxique.|Très énergétique grâce à son amidon et naturellement sans gluten. Toujours bien cuit.|retirer:Couper en tronçons, retirer l'écorce brune et la couche rosée dessous. Ôter la fibre du centre, puis bien cuire à l'eau.
+Manioc||fr,va|pu,mi,so|cr|Chair blanche, dense et farineuse.|Frites de manioc, bouilli en sauce, beignets|Longue racine à l'écorce brune, chair très blanche.|Neutre, légèrement sucré.|
+>Gingembre, curcuma|RA|tuber|#cfa66a|1-12|Au réfrigérateur ou congelé entier, à râper gelé.|Gratter la peau avec le dos d'une cuillère.|Le gingembre est connu pour aider contre les nausées. Le curcuma contient de la curcumine, un antioxydant. En usage de cuisine, ce sont surtout des épices : demander conseil avant une consommation importante en cas de traitement.|choix:Retirer la peau pour râper ou hacher. En infusion, bien le laver suffit.
+Gingembre frais||as,ju|mi,po,so,de||Frais, piquant et citronné.|Marinade, wok, infusion, curry|Rhizome noueux, peau beige, chair jaune.|Piquant, citronné et chaud.|
+Curcuma frais|#dd8423|as,ju|mi,so||Terreux et poivré. Il tache fortement, mettre des gants.|Curry, lait d'or, riz parfumé|Petits doigts bruns, chair orange vif.|Terreux, poivré, légèrement amer.|
+>Courge|CO|squash|#e07b26|9-3|Entière : plusieurs mois au sec et au frais. Coupée : 4 à 5 jours au frais.|Trop dure ? 10 minutes au four avant de la couper. Une courge très amère ne se mange pas.|Peu calorique et riche en bêta-carotène (vitamine A) quand la chair est orange. Apporte du potassium et des fibres. Les graines se mangent grillées.|choix:Couper en deux et retirer les graines et les filaments.
+Potimarron|#d9542b|so,ro,pu|fa,ga,ta,de|cr|Goût de châtaigne. La peau se mange, inutile d'éplucher.|Velouté, rôti en quartiers, risotto, farci|En forme de grosse figue, peau rouge-orangé.|Châtaigne, doux.|garder:La laver et la brosser, la couper en deux et retirer les graines. La peau devient fondante à la cuisson.
+Butternut|#e3b777|so,pu,ro|ga,mi,ta,de||Chair beurrée, douce, peu filandreuse.|Velouté, lasagnes, gratin, curry|En forme de poire allongée, peau beige lisse.|Beurré, notes de noisette.|retirer:La couper en deux, retirer les graines, puis l'éplucher à l'économe. Au four, la cuire avec la peau et prélever la chair à la cuillère.
+Potiron|#e5862c|so|ga,de,pu|fr,ro|Chair très aqueuse et douce, à bien égoutter.|Soupe, gratin, pumpkin pie|Gros et rond, côtelé, orange.|Doux et assez neutre.|retirer:Le couper en tranches, retirer les graines et les filaments, puis enlever la peau dure au couteau.
+Musquée de Provence|#c98a4b|so,ga|ro,co,mi,ta||Chair orange foncé, sucrée et musquée. Souvent vendue à la tranche.|Gratin provençal, soupe, confiture|Large et aplatie, côtes profondes, brun-orangé.|Sucré et musqué.|retirer:La couper en tranches le long des côtes, retirer les graines, puis enlever la peau dure au couteau.
+Patidou (sweet dumpling)|#ecdca2|fa,ro|pu,de||Petite courge individuelle, très sucrée, goût de noisette.|Farci au fromage, œuf cocotte dedans, rôti|Petite, côtelée, crème rayée de vert.|Sucré, noisette et châtaigne.|choix:Couper un chapeau et retirer les graines. Farcie, la peau sert de bol. Elle se mange si elle est bien tendre.
+Delicata|#ecc76a|ro|fa,po,pu||Peau fine qui se mange, saveur de maïs et de patate douce.|Demi-lunes rôties, salade tiède, farcie|Allongée, jaune rayée de vert.|Maïs et patate douce.|garder:La laver, la couper en deux, retirer les graines et la trancher en demi-lunes. La peau est très fine.
+Pomme d'or|#e8962c|fa,va|ro||Courge de la taille d'une pomme, goût de châtaigne.|Farcie à la crème, entière au four|Ronde, de la taille d'une pomme, vert puis orange.|Châtaigne, délicat.|retirer:La piquer et la cuire entière, couper un chapeau, retirer les graines. Manger la chair à la cuillère en laissant la peau.
+Spaghetti|#ecd06b|ro,ga|po,cr|so,pu|La chair cuite se détache en filaments, comme des pâtes.|Façon carbonara, sauce tomate, gratin léger|Ovale, peau jaune lisse, chair en filaments.|Très doux, presque neutre.|retirer:La couper en deux, retirer les graines et la cuire avec la peau. Gratter ensuite la chair à la fourchette et jeter la peau.
+Jack be little|#e67a2a|fa,ro|so,pu||Mini-citrouille, goût de châtaigne, jolie à table.|Œuf cocotte, farcie champignons, velouté servi dedans|Mini-citrouille orange et côtelée.|Châtaigne, sucré.|choix:Couper un chapeau et retirer les graines. Bien cuite, la peau fine se mange.
+Kabocha (courge verte)|#3f6a45|ro,mi,pu|so,ga,ta||Chair sèche, dense et sucrée, qui tient bien en morceaux.|Tempura, curry, purée, mijoté japonais|Ronde et aplatie, vert foncé, chair orange.|Sucré et dense, proche de la châtaigne.|choix:La brosser et retirer les graines. Bien cuite, la peau se mange. La retirer pour une purée bien orange.
+>Courgette|SO|long|#4e8b3c|5-10|Au réfrigérateur, 5 à 6 jours.|Garder la peau. Saler après cuisson, sinon elle rend son eau.|Très peu calorique et riche en eau. Apporte du potassium, de la vitamine B9 et de la vitamine C, surtout avec la peau.|garder:Laver et couper les deux bouts. Retirer le cœur seulement s'il est plein de graines.
+Verte|#4e8b3c|po,gr,ga|cr,so,ta,mi,fa,de||Douce et tendre, la plus polyvalente de l'été.|Ratatouille, tian, velouté au fromage frais, beignets|Allongée, peau verte et brillante, chair claire.|Doux et délicat.|
+Jaune|#f0c235|cr,gr|po,ta,ga||Plus douce et croquante, belle couleur crue.|Tagliatelles crues, carpaccio, tarte|Allongée, jaune vif.|Doux, un peu plus sucré.|
+Ronde|#6ba14b|fa|po,ga,so||Forme parfaite à garnir, chair fine.|Farcie à la viande, au riz ou au chèvre|En boule, verte et tachetée.|Doux et fin.|garder:Couper un chapeau et creuser la chair à la cuillère. Garder la peau, elle tient la farce.
+Blanche (de Virginie)|#d3dfae|po,ga|so,ta,gr||Chair ferme et fine, peu aqueuse.|Poêlée, gratin, caviar de courgette|Courte et renflée, vert très pâle.|Doux, léger goût de noisette.|
+Fleur de courgette|#f2a92e|fa|po,ap,ta|so|Très fragile, à cuisiner le jour même. Ôter le pistil.|Beignets, farcies à la ricotta|Grande fleur jaune-orangé, très fragile.|Délicat et végétal.|sans:Ouvrir délicatement, retirer le pistil et vérifier qu'il n'y a pas d'insecte. Essuyer sans laver à grande eau.
+>Pâtisson|SO|squash|#f0ead0|7-10|Une semaine au frais, plus longtemps s'il est mûr et dur.|Petit, il se cuit avec la peau.|Peu calorique et riche en eau. Apporte du potassium et de la vitamine C.|choix:Petit, le cuire avec sa peau. Gros, retirer la peau dure et les graines, plus facile après cuisson.
+Pâtisson||fa,po|ga,va,ap||Goût d'artichaut, chair ferme.|Farci, poêlé à l'ail, mini-pâtissons au vinaigre|En forme de soucoupe dentelée, blanc, jaune ou vert.|Doux, proche de l'artichaut.|
+>Tomate|SO|tomato|#dd3526|6-9|Jamais au réfrigérateur : le froid abîme le goût et la texture.|Saler au dernier moment. Pour peler : 20 secondes dans l'eau bouillante.|Riche en eau et source de vitamine C. Contient du lycopène, un antioxydant mieux absorbé quand la tomate est cuite avec un peu d'huile.|garder:Laver et retirer le pédoncule. La peler seulement pour une sauce ou un coulis bien lisse.
+Ronde|#dd3526|fa,cr|mi,so,ga||Classique et équilibrée, tient bien la cuisson.|Tomates farcies, salade, soupe|Ronde et lisse, rouge vif.|Équilibré, peu acide.|
+Grappe|#d62e22|cr|fa,ro,mi||Ferme et parfumée, avec un bon équilibre sucre et acidité.|Salade, bruschetta, tomates provençales|Rondes et brillantes, sur leur tige verte.|Équilibre sucre et acidité.|
+Cœur de bœuf|#e2523d|cr|ta,ap|fa,mi|Très charnue, peu de jus et de pépins. Elle mérite d'être mangée crue.|Tomate-mozza, carpaccio, burger|Grosse, côtelée, en forme de cœur, rose-rouge.|Doux et charnu, peu acide.|
+Noire de Crimée|#6d2f2b|cr|ap,so|mi,fa|Chair fondante, sucrée, peu acide.|Salade, carpaccio, gaspacho|Ronde, rouge sombre à reflets bruns.|Sucré, peu acide.|
+Green Zebra|#8faa3a|cr,ap|so,co||Verte même mûre, acidulée et juteuse.|Salade de tomates colorées, salsa, gaspacho vert|Petite, verte à rayures jaunes.|Acidulé et frais.|
+Ananas|#eca336|cr|ap,ju|mi|Grosse, jaune marbrée de rouge, douce et fruitée.|Carpaccio, salade avec burrata|Très grosse, jaune marbrée de rouge.|Doux et fruité.|
+Andine cornue|#d23a24|cr,mi|ro,ta,gr||Forme de piment, très charnue, presque sans pépins.|Coulis, salade, tomates confites|Longue et pointue, rouge, comme un piment.|Doux et parfumé.|
+Roma, San Marzano|#cf2d22|mi,ro|co,ta,as|cr|Allongée, dense et peu juteuse : la reine des sauces.|Sauce tomate, pizza, tomates séchées|Allongée, rouge, chair épaisse.|Peu acide, concentré à la cuisson.|
+Cerise et cocktail|#e03a28|cq,ap|cr,ro,ta||Sucrée, à picorer. Rôtie, elle devient confite.|Brochettes, clafoutis salé, pâtes aux tomates rôties|Toute petite, ronde ou allongée.|Très sucré.|
+Verte (non mûre)|#9dbb58|co,po||cr|À cuire uniquement. Acide et ferme.|Confiture, beignets, chutney|Ronde et ferme, vert uni.|Acide et vif.|
+>Aubergine|SO|long|#4a2350|6-10|Au réfrigérateur, 4 à 5 jours.|La cuire à cœur : crue ou croquante, elle est indigeste. Elle boit l'huile, préférer le four.|Très peu calorique et riche en fibres. Sa peau violette contient des antioxydants. Attention, elle absorbe beaucoup d'huile.|garder:Laver et couper le bout vert. Pour un caviar, la cuire entière et prélever la chair sans la peau.
+Violette|#4a2350|ro,mi,ga|gr,fa,po|cr|Chair fondante une fois bien cuite.|Caviar, moussaka, ratatouille, parmigiana|Allongée, violet foncé et brillante.|Doux, légèrement amer.|
+Graffiti (zébrée)|#8d5a92|gr,ro|po,ga,fa|cr|Peau fine, chair douce avec peu d'amertume.|Tranches grillées, rôtie au miso, antipasti|Renflée, violette rayée de blanc.|Doux, peu amer.|
+Blanche|#f1ecdc|ro,gr|mi,ga|cr|Saveur douce, proche du champignon, peau plus épaisse.|Caviar clair, gratin, rôtie entière|Ovale ou allongée, peau ivoire.|Fin, proche du champignon.|choix:Sa peau est plus épaisse : la retirer si elle reste ferme après cuisson.
+Longue asiatique|#7c4a8e|po,gr|mi,ro|cr|Fine, peu de graines, cuit très vite.|Wok sauce soja, curry thaï, brochettes|Longue et fine, violet clair à foncé.|Doux, presque sans amertume.|
+>Poivron|SO|pepper|#d4302a|6-10|Au réfrigérateur, une semaine.|Le griller entier puis l'enfermer 10 minutes dans un sac : la peau part seule.|Très riche en vitamine C, surtout rouge et cru : c'est l'un des légumes qui en contient le plus. Apporte aussi du bêta-carotène.|garder:Retirer la queue, les graines et les parties blanches. Le peler seulement s'il est grillé ou mal digéré.
+Rouge|#d4302a|ro,gr|cr,fa,mi,so,ap,po||Le plus mûr, sucré et juteux.|Poivrons marinés, houmous de poivron, piperade|Gros et carré, rouge brillant.|Sucré et fruité.|
+Jaune ou orange|#f0a824|cr,gr|ro,fa,ap,po||Doux et fruité.|Crudités, brochettes, farcis au riz|Carré, jaune ou orange vif.|Doux et fruité.|
+Vert|#4d8c3a|po,mi|fa,gr|so|Cueilli avant maturité, plus amer.|Chili, ratatouille, fajitas|Carré, vert foncé.|Végétal, légèrement amer.|
+Corne de bœuf|#cb2d25|gr,po|ro,cr,fa||Long et charnu, très doux, peau fine.|Grillé à l'huile d'olive, farci à la feta|Long et pointu, rouge le plus souvent.|Très doux et sucré.|
+Padrón|#5e9a3e|po,ap|gr||Petit piment vert doux. Certains piquent, c'est la surprise.|Tapas : poêlés à la fleur de sel|Petit, vert et plissé.|Doux, parfois piquant par surprise.|garder:Le laver, bien le sécher et le cuire entier, queue comprise. La queue ne se mange pas.
+Piment|#c8261e|as|mi,po,co|cq|Fort. Retirer les graines pour l'adoucir et se laver les mains.|Huile pimentée, curry, salsa|Petit et fin, vert ou rouge.|Piquant, plus ou moins fort.|garder:Couper la queue, puis retirer les graines et les parties blanches pour moins de piquant.
+>Concombre|SO|long|#3f7f3a|4-10|Au réfrigérateur, 4 à 5 jours.|Le faire dégorger au sel 20 minutes pour une salade qui ne baigne pas.|Composé d'environ 95 % d'eau, il hydrate et contient très peu de calories. La peau apporte des fibres et de la vitamine K.|choix:Bien lavé, il se mange avec la peau. L'éplucher une bande sur deux s'il est difficile à digérer.
+Long (hollandais)|#3f7f3a|cr,ap|so,ju|ro,mi|Frais et très aqueux, peau fine.|Tzatziki, salade à la crème, soupe froide|Long et droit, peau verte et lisse.|Frais et neutre.|
+Noa, mini|#4e9143|cq,ap|cr|mi|Petit format croquant, sans pépins, se mange avec la peau.|Bâtonnets, lunch box, salade grecque|Petit, lisse et vert.|Frais, un peu sucré.|garder:Le laver suffit, ni peau ni pépins à retirer.
+Épineux (court)|#5b8d42|cr|so,ap|mi|Plus ferme et plus parfumé, à éplucher.|Salade à la menthe, pickles|Court et trapu, peau à petits picots.|Plus marqué, légèrement amer.|retirer:L'éplucher, sa peau est épaisse et parfois amère. Retirer les pépins s'ils sont gros.
+Cornichon frais|#6f9d46|as|ap,cr||À mettre en bocal au vinaigre.|Cornichons maison, malossols|Tout petit, vert, à peau bosselée.|Frais, acidulé une fois au vinaigre.|garder:Frotter les petits picots au gros sel dans un torchon, puis rincer et essuyer.
+>Fenouil|FE|bulb|#dbe8b4|5-12|Au réfrigérateur, 4 à 5 jours.|Garder les plumets verts, ils s'utilisent comme de l'aneth.|Peu calorique, source de fibres, de potassium et de vitamine B9. Traditionnellement apprécié pour la digestion.|sans:Couper la base et les tiges dures. Retirer la première couche si elle est abîmée, puis émincer.
+Fenouil||cr,po,ro|va,mi,so,ga,gr||Anisé et croquant cru, doux et fondant cuit.|Salade orange-fenouil, braisé, avec du poisson|Bulbe blanc et renflé, tiges et plumets verts.|Anisé et frais, plus doux une fois cuit.|
+>Artichaut|FE|artichoke|#7c9a55|5-10|La tige dans l'eau, 2 à 3 jours. Cuit : le manger sous 24 heures.|Casser la tige à la main pour retirer les fibres.|Très riche en fibres, dont l'inuline, favorable à la flore intestinale. Source de vitamine B9, de magnésium et de potassium.|sans:Cuire à l'eau ou à la vapeur, puis retirer le foin au-dessus du fond.
+Camus de Bretagne|#86a35c|va|fa,ga,so|cr|Gros et charnu, fond généreux.|À la vinaigrette, fonds farcis, velouté|Gros et rond, vert, feuilles serrées.|Doux, noisette.|
+Violet (poivrade)|#7d5a7c|cr,po|mi,gr,ap||Petit et tendre, se mange presque entier.|Cru à l'huile d'olive, barigoule, antipasti|Petit et pointu, feuilles vertes et violettes.|Fin, légèrement amer.|sans:Retirer les premières feuilles dures, couper les pointes et éplucher la queue. Le citronner aussitôt.
+>Asperge|FE|spear|#7fa64b|3-6|Debout dans un fond d'eau ou dans un linge humide, 2 à 3 jours.|Casser la base : elle cède là où elle devient dure.|Très peu calorique et source de vitamine B9, importante pendant la grossesse. Apporte aussi des fibres et de la vitamine K.|retirer:Éplucher de la pointe vers la base, sans toucher la pointe, et couper le bout dur.
+Verte|#6f9f3f|po,gr,ro|va,cr,so,ta||Croquante et végétale, sans épluchage.|Risotto, poêlée au parmesan, œuf mollet|Fine, verte, pointe serrée.|Végétal, notes de petit pois.|garder:Laver et casser le bout dur. Éplucher seulement le bas si elle est grosse.
+Blanche|#f1e9cf|va|ga,so,po|cr|Douce et fondante, à éplucher de la pointe vers la base.|Sauce mousseline, vinaigrette, velouté|Épaisse, ivoire, pointe parfois rosée.|Doux, légèrement amer.|
+Violette|#8a6a93|va,po|cr,gr||Pointe violette, goût fruité, légèrement amer.|Vinaigrette, poêlée, risotto|Tige claire, pointe violette.|Fruité, un peu sucré.|choix:L'éplucher si elle est grosse, la garder telle quelle si elle est fine.
+>Chou|FE|head|#7fae57|9-4|Entier : 1 à 2 semaines au frais.|Une cuisson courte ou un peu de vinaigre dans l'eau limite l'odeur.|Riche en vitamine C et K, source de fibres et de vitamine B9. Peut donner des gaz. En cas de traitement anticoagulant, garder une consommation régulière et demander conseil à son médecin.|sans:Retirer les premières feuilles abîmées, couper en quatre et enlever le trognon dur.
+Vert frisé (Milan)|#5f9748|mi,fa|so,po|cr|Feuilles gaufrées et souples.|Chou farci, potée, embeurrée|Grosse pomme verte, feuilles gaufrées.|Doux, typé chou.|
+Blanc|#dbe6bb|cr,mi|so,po,as||Dense et croquant, se garde longtemps.|Coleslaw, choucroute, soupe|Pomme ronde et serrée, vert très pâle.|Doux, légèrement poivré.|
+Rouge|#7a3564|cr,mi|po,as||Sucré. Un filet de vinaigre ravive sa couleur.|Salade aux pommes, braisé aux marrons|Pomme serrée, rouge-violet.|Sucré, un peu poivré.|
+Pointu|#8fbd5f|po,ro|cr,va,mi,gr||Tendre et doux, cuit vite, facile à digérer.|Quartiers rôtis, wok, salade|En forme de cône, vert tendre.|Doux et sucré.|
+Kale|#3f7544|ap,po|cr,so,ju||Masser les feuilles crues à l'huile pour les attendrir.|Chips de kale, poêlée, smoothie vert|Grandes feuilles vertes très frisées.|Marqué, végétal et un peu amer.|sans:Laver, puis détacher les feuilles de la côte centrale, trop dure.
+Kale noir (cavolo nero)|#2f5340|so,mi|po,ap||Feuilles longues et sombres, goût intense.|Soupe toscane, pâtes, poêlée|Longues feuilles étroites, vert-bleu presque noir.|Intense, notes de noisette.|sans:Laver, puis retirer la côte centrale si elle est épaisse.
+De Bruxelles|#78a64d|ro,po|va,ga,mi||Rôti, il caramélise et perd son amertume.|Rôtis au lard, poêlés aux châtaignes|Tout petits choux ronds et verts.|Marqué, noisette une fois rôti.|sans:Couper la base et retirer les feuilles abîmées. Fendre la base en croix pour une cuisson régulière.
+Romanesco|#a5c94b|va,ro|cr,ga,ap,po|mi|Goût de noisette, plus fin que le chou-fleur.|Vapeur, rôti aux épices, pâtes|Vert vif, en petites pyramides régulières.|Doux, noisette.|sans:Le détacher en bouquets et le laver. Couper le trognon en dés, il se mange aussi.
+Chinois|#d5e5a3|cr,po|so,as||Léger et juteux.|Wok, salade au sésame, kimchi|Allongé, feuilles claires et côtes blanches.|Frais et très doux.|
+Pak choï|#6fa857|po,va|so,gr||Côtes croquantes, feuilles tendres. 4 minutes suffisent.|Sauté ail-gingembre, bouillon, ramen|Côtes blanches et charnues, feuilles vertes.|Doux, légèrement moutardé.|sans:Couper la base et bien rincer entre les côtes, la terre s'y cache.
+Chou-rave|#a9c97a|cr,po|va,so,ro,ap||Croquant, goût de radis doux et de noisette.|Râpé en rémoulade, bâtonnets, poêlée|Boule vert pâle ou violette, avec des tiges.|Doux, entre radis et noisette.|retirer:Couper les tiges et retirer la peau, dure et fibreuse. Les jeunes feuilles se cuisent comme des épinards.
+>Chou-fleur|FE|broc|#f4eedb|1-12|Au réfrigérateur, 4 à 5 jours, dans ses feuilles.|Les feuilles et le trognon se mangent aussi, rôtis ou en soupe.|Peu calorique, source de vitamine C, de vitamine B9 et de fibres.|sans:Retirer les grosses feuilles, détacher en bouquets et laver.
+Blanc|#f4eedb|ga,ro,so|cr,pu,va,ap,mi||Doux, prend très bien les épices.|Gratin, rôti entier, taboulé de chou-fleur, curry|Grosse pomme blanche, grain serré, feuilles vertes.|Doux, noisette une fois rôti.|
+Violet, orange ou vert|#9a67a8|cr,ro|ap,va|mi|Même goût que le blanc, en plus doux. Cuisson courte pour garder la couleur.|Crudités, rôti, pickles|Même forme que le blanc, en couleur vive.|Doux, un peu sucré.|
+>Brocoli|FE|broc|#4f8f45|6-11|Au réfrigérateur, 3 à 4 jours.|Éplucher le pied et le cuire aussi. 5 minutes suffisent.|Riche en vitamine C et K, source de vitamine B9 et de fibres. Une cuisson courte à la vapeur garde mieux les vitamines.|sans:Le détacher en bouquets et le laver. Éplucher la peau dure du pied avant de le couper.
+Brocoli|#4f8f45|va,po|ro,so,ga,cr,ta||Vert et tendre, devient fort s'il est trop cuit.|Wok, quiche saumon-brocoli, pâtes, velouté|Bouquets vert foncé sur un pied épais.|Végétal, légèrement sucré.|
+Brocolini, brocoli à jets|#5d9a4c|po,gr|va,ro|so|Tiges fines et tendres, goût proche de l'asperge.|Poêlé à l'ail, grillé au citron|Longues tiges fines, petits bouquets.|Doux, proche de l'asperge.|sans:Laver et couper seulement le bout des tiges.
+>Blette|FE|chard|#4b8c3d|5-11|Dans un linge humide au frais, 2 à 3 jours.|Séparer les côtes des feuilles : 10 minutes pour les côtes, 3 pour les feuilles.|Très riche en vitamine K, source de magnésium, de potassium et de bêta-carotène. Peu calorique.|sans:Laver feuille par feuille. Couper les côtes en tronçons et retirer les fils.
+Verte à côtes blanches|#4b8c3d|ga,ta|po,so,mi,fa|cr|Deux légumes en un : côtes fondantes, feuilles proches de l'épinard.|Gratin de côtes, tourte, farcis, cannellonis|Grandes feuilles vertes, larges côtes blanches.|Doux, entre épinard et betterave.|
+À côtes colorées|#d23b5b|po|ga,ta,mi,cr||Goût plus doux. Les jeunes feuilles se mangent crues.|Poêlée à l'ail, tarte colorée, risotto|Feuilles vertes, côtes roses, jaunes ou rouges.|Doux, légèrement terreux.|
+>Épinard|FE|leaf|#3f7d38|3-6,9-11|Au réfrigérateur, 2 jours.|Il fond énormément : compter 250 à 300 g par personne.|Très riche en vitamine K et B9, source de bêta-carotène et de magnésium. Il contient du fer, mais le corps l'absorbe moins bien que celui de la viande : un peu de citron aide.|sans:Laver dans deux eaux et retirer les tiges épaisses.
+Feuilles|#3f7d38|po,ta|so,ga,fa||Goût franc, légèrement acidulé.|Quiche chèvre-épinards, lasagnes, curry de pois chiches|Feuilles vert foncé, épaisses et brillantes.|Franc, un peu acidulé et minéral.|
+Jeunes pousses|#59994a|cr|ju,po|mi|Tendres et douces, prêtes à assaisonner.|Salade, smoothie, pâtes au dernier moment|Petites feuilles tendres et lisses.|Doux et frais.|sans:Rincer et essorer, les tiges fines se mangent.
+>Oseille|FE|leaf|#5fa043|4-10|2 jours au frais, dans un linge humide.|Elle est très acide, un peu de crème l'équilibre.|Source de vitamine C. Riche en acide oxalique : à limiter en cas de calculs rénaux.|sans:Laver et retirer la tige et la nervure centrale.
+Oseille||as,so|po,ta,cr||Acidité citronnée, elle fond en sauce.|Saumon à l'oseille, soupe, omelette|Feuilles vertes allongées, comme un épinard pointu.|Très acide, citronné.|
+>Cardon|FE|chard|#b6c69a|10-1|3 à 4 jours au frais.|Retirer les fils et cuire dans une eau citronnée, 30 à 40 minutes.|Peu calorique, source de fibres, de potassium et de calcium.|retirer:Retirer les piquants, les fils et la fine peau blanche des côtes, puis couper en tronçons.
+Cardon||ga,mi|va|cr|Goût d'artichaut, légère amertume. Spécialité lyonnaise.|Gratin à la moelle, au jus, béchamel|Grandes côtes vert-gris, comme un céleri géant.|Artichaut, légèrement amer.|
+>Céleri branche|FE|chard|#9cc56a|6-11|Une semaine au frais. Dans l'eau, il redevient croquant.|Retirer les fils. Les feuilles parfument les bouillons.|Très peu calorique et riche en eau. Apporte de la vitamine K et du potassium. Le céleri est un allergène à signaler.|sans:Séparer et laver les branches, couper la base et tirer les fils au couteau.
+Céleri branche||cr,mi|so,ju,ap,po||Croquant et très aromatique.|Bâtonnets au fromage frais, bolognaise, jus vert|Longues côtes vertes et cannelées, avec des feuilles.|Frais, très aromatique.|
+>Endive|FE|endive|#eef0c2|10-4|Dans le noir et au frais, 5 à 6 jours, car la lumière la rend amère.|Retirer le petit cône à la base, c'est lui le plus amer.|Très peu calorique et riche en eau. Apporte de la vitamine B9 et des fibres.|
+Blanche|#eef0c2|cr,ga|po,mi,ta,ap||Croquante crue, fondante et légèrement amère cuite.|Endives au jambon, salade noix-roquefort, braisées|Fuselée, blanche à pointes jaunes.|Légèrement amer et frais.|
+Rouge (carmine)|#b03a5c|cr,ap|po|ga|Plus douce. Elle perd sa couleur à la cuisson.|Salade, feuilles garnies pour l'apéritif|Fuselée, blanche à bords rouge foncé.|Plus doux, peu amer.|
+>Salade|FE|head|#83b84c|1-12|Lavée, essorée, dans une boîte avec un papier absorbant : 4 à 5 jours.|Assaisonner au dernier moment. Une salade fatiguée finit très bien en soupe.|Très peu calorique et riche en eau. Apporte de la vitamine K et B9, surtout dans les feuilles les plus vertes.|sans:Retirer les feuilles abîmées, laver dans deux eaux et bien essorer.
+Laitue, batavia|#83b84c|cr|so,po||Tendre ou croquante, saveur douce.|Salade verte, burger, petits pois à la française|Pomme ronde, feuilles vertes souples ou croquantes.|Doux et frais.|
+Feuille de chêne|#8c4a3f|cr||mi|Très tendre, léger goût de noisette.|Salade de chèvre chaud, salade composée|Feuilles découpées, vertes ou brun-rouge.|Doux, noisette.|
+Sucrine|#7cb046|cr,gr|po,ap||Petite, croquante et sucrée, tient à la cuisson.|César, grillée à la plancha, braisée|Petite pomme allongée et serrée.|Doux et sucré.|
+Romaine|#6ba340|cr|gr,so||Feuilles longues et très croquantes.|Salade César, wraps, grillée|Longues feuilles droites à côte épaisse.|Frais, un peu herbacé.|
+Mâche|#4f8f3c|cr|so,as||Douce, goût de noisette, idéale en hiver.|Avec betterave et noix, saumon fumé|Petits bouquets de feuilles rondes vert foncé.|Doux, noisette.|
+Roquette|#4c8a35|cr,as|ap,so|mi|Poivrée et piquante.|Pizza, pesto, carpaccio de bœuf|Feuilles étroites et dentelées.|Poivré et piquant.|
+Frisée, scarole|#b7cf6a|cr|po,so||Amère et croquante, aime les sauces chaudes.|Salade lyonnaise, scarole aux haricots blancs|Feuilles frisées ou larges, cœur jaune.|Amer et frais.|
+Cresson|#3c7a35|so,cr|as,po||Poivré. Toujours bien laver ; cuire le cresson sauvage.|Velouté, sandwich œuf-cresson, beurre de cresson|Petites feuilles rondes sur tiges fines.|Poivré, proche de la moutarde.|
+Pissenlit|#5c9440|cr|po,so||Amer, à assaisonner chaud.|Salade aux lardons et œuf poché|Feuilles longues et dentées.|Nettement amer.|
+Radicchio, trévise|#8d2745|cr,gr|po,mi||Amertume franche, qui s'adoucit à la cuisson.|Risotto, grillé au balsamique, salade à l'orange|Pomme ou feuilles longues, rouge foncé à côtes blanches.|Franchement amer.|
+Pourpier|#6aa04a|cr|so,po||Feuilles charnues, croquantes et acidulées.|Fattouch, salade de tomates|Petites feuilles rondes, épaisses et brillantes.|Acidulé, légèrement citronné.|
+>Poireau|FE|leek|#8fb868|9-4|Au réfrigérateur, une semaine.|Fendre en long et rincer feuille à feuille. Le vert va dans la soupe.|Peu calorique, source de fibres, de vitamine B9 et de vitamine K, surtout dans le vert.|sans:Couper les racines et le bout du vert, puis retirer la première feuille si elle est abîmée.
+Classique|#8fb868|so,ta,po|va,mi,ga,ro||Doux et fondant, base des plats d'hiver.|Fondue de poireaux, quiche, poireaux vinaigrette|Long fût blanc, feuilles vert foncé.|Doux, proche de l'oignon.|
+Primeur (jeune)|#a5ca78|va,gr|po,ta,cr||Plus fin et sucré, cuit vite.|Vinaigrette, grillé entier, plancha|Fin, vert tendre.|Délicat et sucré.|
+>Oignon|AI|bulb|#d09a4a|1-12|Au sec, à l'air et dans le noir, loin des pommes de terre.|Le passer 10 minutes au froid avant de couper pour moins pleurer.|Apporte des fibres qui nourrissent la flore intestinale et de la quercétine, un antioxydant. Peut être mal toléré par les intestins sensibles.|retirer:Couper les deux bouts et retirer les pelures sèches.
+Jaune|#d09a4a|mi,so,ta|po,ro,fa|cq|Le goût le plus marqué, idéal en cuisson longue.|Soupe à l'oignon, pissaladière, plats mijotés|Rond, pelure brun doré, chair blanche.|Marqué, sucré une fois cuit.|
+Rouge|#8d2f55|cr,as|gr,co,ro,ta||Doux et sucré, parfait cru.|Salade grecque, pickles, confit d'oignons|Rond, pelure pourpre, chair blanche et violette.|Doux et un peu sucré.|
+Rose de Roscoff|#cf8783|cr,co|ro,ta,mi||Fruité et peu piquant.|Confit, tarte fine, salade|Rond, pelure rose cuivré.|Fruité et doux.|
+Blanc|#f0eadb|cr,po|fa,mi,as||Juteux et doux, se garde moins longtemps.|Salade, farcis, beignets|Rond, pelure blanche et fine.|Doux, frais et juteux.|
+Doux des Cévennes|#e0b27b|cr,fa|ro,co,ta||Gros et sucré, sans piquant.|Farci, rôti entier, cru en tartine|Gros, pelure nacrée et cuivrée.|Très doux, sans piquant.|
+Nouveau, cébette|#b7d190|cr,as|gr,po,ap||Tige verte comprise, frais et léger.|Salade, wok, omelette, plancha|Petit bulbe blanc, longues tiges vertes.|Frais et léger.|sans:Couper les racines et retirer la première feuille. Le blanc et le vert se mangent.
+>Échalote|AI|bulb|#b3745c|1-12|Au sec et à l'air, plusieurs semaines.|La ciseler au couteau : mixée, elle devient amère.|Utilisée en petite quantité, elle apporte surtout du goût sans sel, avec des antioxydants comme l'oignon.|retirer:Couper les deux bouts et retirer la pelure sèche.
+Échalote||as,po|co,ro,cr||Plus fine que l'oignon, légèrement aillée.|Vinaigrette, sauce au vin, confites avec une bavette|Petit bulbe allongé, pelure cuivrée, chair rosée.|Fin, entre l'ail et l'oignon.|
+>Ail|AI|bulb|#efe6dd|1-12|Au sec et à l'air, jamais au réfrigérateur.|Retirer le germe. Ne pas le laisser brunir, il devient amer.|Donne du goût sans ajouter de sel et contient des composés soufrés étudiés pour le cœur. Demander conseil avant une consommation importante en cas de traitement anticoagulant.|retirer:Écraser la gousse du plat du couteau, la peau se détache seule. Pour une tête rôtie, garder la peau.
+Blanc ou violet|#e8dbe0|as,ro|po,mi,so||Puissant cru, doux et crémeux confit.|Persillade, aïoli, têtes rôties entières|Tête de gousses, pelure blanche ou violette.|Puissant cru, doux une fois confit.|
+Nouveau|#e9e3ea|as,ro|cr,po||Frais, juteux et plus digeste. Au frais, une semaine.|Frotté sur du pain, rôti, salade de tomates|Grosse tête tendre, tige verte, peau humide.|Frais et plus doux.|sans:Retirer la première peau épaisse. Les fines peaux tendres se mangent.
+Des ours|#4f9443|as,cr|so,ta||Feuilles au goût d'ail, au printemps. Éviter la cueillette sauvage sans certitude, il a des sosies toxiques.|Pesto, beurre, omelette|Longues feuilles vertes, lisses et pointues.|Ail frais et végétal.|sans:Bien laver les feuilles et les sécher.
+>Haricot|CS|pod|#5b9a3f|6-10|Au réfrigérateur, 2 à 3 jours.|Toujours cuire : les haricots crus sont toxiques.|Source de fibres et de vitamine B9. Les haricots à écosser apportent aussi des protéines végétales et rassasient longtemps.|sans:Laver, casser les deux bouts et tirer le fil s'il y en a un.
+Vert|#5b9a3f|va,po|mi,so|cr|Fin et croquant. L'eau glacée après cuisson fixe le vert.|Salade niçoise, persillade, accompagnement de viande|Fin, long et vert.|Végétal et doux.|
+Beurre|#ecd14e|va,po|mi|cr|Jaune, charnu et fondant.|À l'ail, salade tiède, mijotés à la tomate|Long, jaune et charnu.|Doux et fondant.|
+Plat (coco plat)|#6fa748|mi,po|va|cr|Large et charnu, goût prononcé.|À la tomate, poêlée, curry|Large et aplati, vert.|Plus marqué, végétal.|
+Coco de Paimpol|#ece0bd|mi,so|pu|cr|À écosser, fondant, sans trempage. Saler en fin de cuisson.|Cassoulet, salade tiède, soupe au pistou|Cosse jaune marbrée de violet, grains blancs.|Doux, noisette et châtaigne.|sans:Ouvrir la cosse et garder les grains. La cosse ne se mange pas.
+>Petit pois|CS|pod|#6fb243|4-7|Dans la cosse, 2 jours au frais. Le sucre se perd vite.|Un kilo en cosses donne environ 400 g de pois.|Source de protéines végétales, de fibres, de vitamine C et de vitamine B9. Rassasiant.|sans:Ouvrir la cosse et détacher les pois avec le pouce.
+À écosser|#6fb243|va,mi|so,pu,cr,po||Sucré et tendre. Les cosses font un bon bouillon.|À la française, risotto, velouté à la menthe|Cosse verte et gonflée, petits grains ronds.|Sucré et frais.|
+Pois gourmand, mange-tout|#82bf4f|po,va|cr,ap|so|Se mange entier, croquant. Ôter le fil.|Wok, salade, poêlée de printemps|Cosse plate, vert tendre.|Sucré et croquant.|sans:Laver, casser les deux bouts et tirer le fil. La cosse se mange.
+>Fève|CS|pod|#86b858|4-7|Dans la cosse, 3 jours au frais.|Retirer la seconde peau après 1 minute d'eau bouillante. Interdite en cas de déficit en G6PD (favisme).|Riche en protéines végétales et en fibres, source de vitamine B9. À éviter absolument en cas de favisme.|retirer:Ouvrir les cosses, puis retirer la petite peau de chaque grain. Pour de toutes petites fèves, la peau se mange.
+Fève||po,va|pu,cr,so,ap||Petite et jeune, elle se croque à la fleur de sel.|Poêlée au chorizo, houmous de fèves, salade à la feta|Grosse cosse verte, grains plats vert clair.|Doux, un peu amer avec la peau.|
+>Maïs doux|CS|corn|#f2c53a|7-10|Avec ses feuilles, 2 jours au frais.|Ne pas saler l'eau de cuisson, les grains durcissent.|Apporte de l'énergie et des fibres. Naturellement sans gluten. Contient de la lutéine, utile aux yeux.|sans:Retirer les feuilles et tous les fils. Pour égrener, tenir l'épi debout et couper les grains de haut en bas.
+Épi||gr,va|so,po,cr,ap||Grains sucrés et juteux.|Grillé au beurre, salade, velouté, galettes|Épi à grains jaunes, dans ses feuilles vertes.|Sucré et lacté.|
+>Champignon|CS|mushroom|#e6d9c6|1-12|Au réfrigérateur dans un sac en papier, 2 à 4 jours.|Brosser ou rincer très vite, ne jamais laisser tremper. Saler en fin de cuisson.|Très peu calorique, source de vitamines B, de sélénium et de cuivre. Apporte de la saveur qui aide à moins saler.|garder:Couper le bout terreux du pied, puis brosser ou essuyer avec un linge humide.
+De Paris blanc|#efe6d8|cr,po|so,ta,mi,ga,fa||Doux, se mange cru ou cuit.|Salade à la crème, velouté, quiche, blanquette|Chapeau rond et blanc, chair ferme.|Doux et discret.|
+De Paris brun|#a8784f|po,mi|cr,fa,ta,gr||Plus ferme et plus parfumé que le blanc.|Bœuf bourguignon, poêlée, risotto|Chapeau brun, chair blanche et ferme.|Plus marqué, noisette.|
+Portobello|#8a5f42|fa,gr|ro,po||Grand chapeau charnu.|Farci, burger végétarien, plancha|Grand chapeau brun et plat, lamelles foncées.|Intense, presque viande.|garder:Retirer le pied et gratter les lamelles si on veut le farcir.
+Pleurote|#b9aa98|po,gr|mi,so,ro|cr|Chair souple et saveur douce.|Poêlée persillée, wok, effiloché végétal|Chapeau gris en éventail, lamelles claires.|Doux et boisé.|
+Pleurote du panicaut (eryngii)|#d3bd9c|gr,po|ro,mi|cr|Pied très charnu, texture presque de saint-jacques.|Tranches grillées, rôti au beurre, brochettes|Gros pied blanc, petit chapeau brun.|Doux, noisette.|
+Shiitaké|#7b5338|po,so|mi|cr|Goût boisé intense. Toujours bien cuire : cru, il peut provoquer une éruption.|Ramen, wok, risotto|Chapeau brun parfois craquelé, pied fin.|Très boisé, presque fumé.|garder:Retirer le pied, trop dur. Il peut parfumer un bouillon.
+Girolle|#e8a12c|po|mi,ta,so|cr|Fruitée et poivrée. Saisir vite, à feu vif.|Omelette, volaille, pâtes|En entonnoir, jaune orangé.|Fruité et poivré.|
+Cèpe|#96643a|po|ro,ta,mi||Charnu, goût de noisette et de sous-bois.|Persillade, tarte fine, risotto|Gros pied clair, chapeau brun, sans lamelles.|Noisette et sous-bois.|
+>Persil|HE|herb|#3f8c3a|1-12|Dans un verre d'eau au frais, ou haché au congélateur.|L'ajouter en fin de cuisson.|Très riche en vitamine C et K. Même en petite quantité, il enrichit une salade.|
+Plat ou frisé||as|cr,so||Le plat a plus de goût, le frisé décore.|Persillade, taboulé, beurre maître d'hôtel|Bouquet vert vif, feuilles plates ou frisées.|Frais, herbacé et un peu poivré.|
+>Basilic|HE|herb|#4b9a3c|5-10|À température ambiante, dans un verre d'eau. Le froid le noircit.|Ciseler au dernier moment, ne pas cuire.|Source de vitamine K et d'antioxydants. Parfume un plat et aide à moins saler.|
+Basilic||as|cr,ap,de|mi|Frais et poivré.|Pesto, tomate-mozzarella, fraises au basilic|Feuilles ovales, vertes et brillantes.|Frais, poivré et légèrement anisé.|
+>Menthe|HE|herb|#4ba268|4-10|Dans un linge humide au frais.|Froisser les feuilles pour libérer le parfum.|Traditionnellement utilisée en infusion après le repas pour la digestion. Parfume l'eau sans sucre.|
+Menthe||as,ju|cr,de|mi|Fraîche et vive.|Thé, taboulé, mojito, salade de fruits|Feuilles vertes, dentelées et nervurées.|Frais et vif.|
+>Coriandre|HE|herb|#58a345|4-10|Dans un verre d'eau au frais.|Les tiges et les racines parfument les currys.|Source de vitamine K et d'antioxydants. Donne du goût sans sel.|
+Coriandre||as|cr,so,ju||Citronnée. Certaines personnes lui trouvent un goût de savon.|Guacamole, curry, bò bún|Feuilles fines et découpées, proches du persil plat.|Citronné, très typé.|
+>Ciboulette|HE|herb|#4a8f3e|3-10|Dans un linge humide au frais, ou ciselée au congélateur.|Couper aux ciseaux, ne pas cuire.|Contient de la vitamine K et des composés soufrés, comme l'ail et l'oignon. Donne du goût sans sel.|
+Ciboulette||as|ap,cr|mi|Goût d'oignon très doux.|Fromage blanc, omelette, pommes de terre|Longues tiges vertes, fines et creuses.|Oignon doux.|
+>Aneth|HE|herb|#6aa352|5-10|Dans un linge humide au frais.|À ajouter cru, hors du feu.|Contient de la vitamine C et des antioxydants. Traditionnellement associé à la digestion.|
+Aneth||as|cr,so||Anisé et frais.|Saumon, concombre à la crème, pommes de terre|Feuillage très fin, en plumes vertes.|Anisé et frais.|
+>Estragon|HE|herb|#5a9448|5-10|Dans un linge humide au frais.|Goût puissant, une petite quantité suffit.|Très parfumé, il permet de moins saler.|
+Estragon||as|mi||Anisé et poivré.|Poulet à l'estragon, béarnaise, vinaigre|Longues feuilles fines et vertes.|Anisé, légèrement poivré.|
+>Thym, romarin, laurier, sauge|HE|herb|#6f8f6a|1-12|Se gardent très bien séchés.|À mettre dès le début de la cuisson.|Riches en composés aromatiques antioxydants. Le thym est traditionnellement utilisé en infusion l'hiver. En cuisine, ils aident à moins saler.|
+Thym|#7b9470|as|mi,ro,gr||Parfum de garrigue.|Légumes rôtis, agneau, bouquet garni|Petites feuilles gris-vert sur des tiges de bois.|Garrigue, chaud et un peu citronné.|
+Romarin|#5d8268|as|ro,gr,de||Résineux et puissant.|Pommes de terre rôties, focaccia, agneau|Aiguilles vertes sur des branches rigides.|Résineux, proche du pin.|
+Sauge|#9cb197|as|po,ro||Chaude et camphrée.|Gnocchis au beurre de sauge, porc, courge|Feuilles ovales et veloutées, gris-vert.|Puissant, camphré.|
+Laurier|#557f4f|as|mi,so||Feuille à retirer avant de servir. Utiliser uniquement le laurier-sauce.|Pot-au-feu, marinade, sauce tomate|Feuilles vertes, rigides et lisses.|Balsamique, légèrement amer.|
+>Citronnelle|HE|leek|#c9d68a|1-12|Au réfrigérateur 2 semaines, ou congelée.|Utiliser la partie blanche, écrasée au couteau.|Parfume les plats et les infusions sans sucre ni sel.|retirer:Couper la base et retirer les premières feuilles dures pour garder le cœur tendre.
+Citronnelle||as|so,mi,ju||Citronnée et fraîche, sans acidité.|Soupe thaï, bœuf citronnelle, infusion|Longue tige vert pâle, dure et feuilletée.|Citron frais, sans acidité.|
+>Pomme|PE|apple|#cf3b32|8-4|Au frais, loin des autres fruits qu'elle fait mûrir.|Un filet de citron évite qu'elle brunisse.|Source de fibres, dont la pectine, qui aide à caler la faim et favorise le transit. La peau contient des antioxydants : bien la laver et la garder.|
+Golden|#e5cf58|cq,de|co,ta,po,ro||Douce, sucrée, fondante. Elle convient à tout.|Tarte, tatin, beignets, compote|Jaune doré, parfois rosée, petits points.|Doux, sucré et miellé.|
+Gala|#d9543c|cq|ju,cr,co||Croquante, sucrée, peu acide. Très appréciée des enfants.|Goûter, salade de fruits, compote sans sucre|Rouge orangé, striée de jaune.|Sucré, peu acide.|
+Granny Smith|#8bbf45|cr,cq|de,ta,ju,ro||Acidulée et très croquante.|Salade, crumble, tartare de poisson, jus vert|Vert vif et brillante.|Acidulé et vif.|
+Pink Lady|#e06a72|cq|cr,ta,ro||Croquante, équilibre entre sucre et acidité.|À croquer, tarte fine, salade|Rose soutenu sur fond jaune.|Sucré et acidulé.|
+Fuji|#d9695a|cq|cr,ju||Très sucrée, juteuse et croquante.|Goûter, salade de chou, jus|Rose-rouge striée, fond jaune.|Très sucré.|
+Reine des reinettes|#e0a63f|de,ta|cq,co,ro,po||Parfumée, sucrée et acidulée, tient à la cuisson.|Tarte tatin, pommes au four, boudin aux pommes|Jaune orangé, striée de rouge.|Sucré, acidulé et parfumé.|
+Reinette grise du Canada|#b59a55|ro,ta|de,co,po|cr|Peau rugueuse, goût rustique et acidulé.|Pommes au four, tarte, chausson, boudin|Peau brune et rugueuse, forme aplatie.|Rustique, acidulé, notes de noix.|
+Boskoop|#b8683f|ro,de|co,ta,po||Grosse, ferme et acide, parfaite à la cuisson.|Strudel, pommes au four, crumble, rôti de porc|Grosse, peau rugueuse, rouge et brune.|Acide et corsé.|
+Canada blanche|#d9cf6b|co,ta|ro,de|cq|Acidulée, chair tendre.|Compote, tarte normande, pommes au four|Grosse, jaune-vert, tachetée de brun.|Acidulé et parfumé.|
+Elstar|#e0713c|cq,ta|co,de,ju||Juteuse, parfumée et acidulée.|Tarte, compote, goûter|Rouge orangé sur fond jaune.|Acidulé, sucré et aromatique.|
+Jonagold|#dd7a3a|cq,de|co,ta,ju||Grosse, juteuse, sucrée et acidulée.|Gâteau aux pommes, tarte, compote|Grosse, jaune striée de rouge.|Sucré, légèrement acidulé.|
+Braeburn|#bd4436|cq,ta|ro,cr||Ferme, croquante, bien équilibrée.|Tarte, pommes rôties, salade|Rouge striée sur fond vert-jaune.|Équilibré, acidulé.|
+Chantecler (Belchard)|#e0c552|ta,de|cq,ro,co||Parfumée, acidulée, garde sa forme.|Tarte tatin, pommes poêlées, gâteau|Jaune doré, un peu rugueuse au pédoncule.|Parfumé et acidulé.|
+Ariane|#b92f35|cq|cr,ta,ju||Rouge, croquante, sucrée-acidulée. Née en France et résistante à la tavelure.|À croquer, salade, tarte|Petite à moyenne, rouge vif.|Sucré et acidulé.|
+Juliet|#c2333a|cq|cr,ju,co||Variété cultivée en bio, croquante et sucrée.|À croquer, salade de fruits, compote|Rouge vif sur fond jaune.|Sucré, légèrement acidulé.|
+Idared|#c83c3c|ta,co|cq,ro||Acidulée, de bonne conservation, tient à la cuisson.|Tarte, compote, pommes au four|Ronde, rouge brillant sur fond vert-jaune.|Acidulé et léger.|
+Antarès|#cf8a44|cq|ta,ro||Très aromatique, sucrée, bien ferme.|À croquer, tarte, avec du fromage|Bicolore, orangée et rugueuse par endroits.|Sucré et très aromatique.|
+Melrose|#a5353a|cq,de|co,ta,ro||Sucrée et parfumée, s'affine avec la garde.|Gâteau, compote, tarte|Rouge sombre, assez grosse.|Sucré et parfumé.|
+>Poire|PE|pear|#b9bf4a|8-4|À température ambiante pour mûrir, puis au frais.|Elle est mûre quand la chair cède près de la queue.|Riche en fibres, elle favorise le transit et désaltère. Apporte aussi du potassium.|
+Williams|#d9cf4f|cq,co|de,ta,ju||Très parfumée et fondante, fragile une fois mûre.|Compote, sorbet, tarte, poires au sirop|Ventrue, vert clair puis jaune.|Très parfumé, musqué et sucré.|
+Conférence|#a09a4a|cq,de|ta,cr,po,ro||Longue, juteuse et sucrée, tient à la cuisson.|Poire Belle-Hélène, salade au bleu, pochée|Allongée, vert-brun et rugueuse.|Doux, sucré et juteux.|
+Comice|#c9c158|cq|cr,ap|de|La plus fondante et raffinée, à déguster telle quelle.|Nature, avec roquefort, carpaccio|Grosse et ronde, jaune-vert, joue rosée.|Sucré, fin et fondant.|
+Beurré Hardy|#a98c4a|cq|cr,ta||Beurrée et juteuse, légèrement acidulée.|Nature, tarte, avec fromage|Trapue, peau bronze.|Parfumé, légèrement acidulé.|
+Guyot|#cfd06a|cq,co|ta,de||Précoce, juteuse et douce, celle de la fin de l'été.|Salade de fruits, compote, clafoutis|Allongée, jaune clair.|Doux et peu acide.|
+Passe-crassane|#b7a85c|cq,de|co,ro||Poire d'hiver, granuleuse, juteuse et acidulée.|Pochée au vin, gibier, nature|Grosse et ronde, brune, parfois cirée de rouge à la queue.|Sucré et acidulé.|
+Angélys|#b5944c|cq|cr,de,ta||Poire d'hiver très fondante, sucrée, de longue conservation.|Nature, pochée, avec foie gras|Grosse, peau bronze doré.|Sucré, avec une pointe d'acidité.|
+Abate|#c3b44c|cq,de|cr,ro||Très allongée, sucrée et fondante.|Pochée, rôtie au miel, salade|Très longue, jaune et brune.|Sucré et doux.|
+Nashi|#d9b75c|cq|cr,ju|co|Croquant de pomme, jus de poire, très désaltérant.|Nature bien frais, salade, marinade coréenne|Ronde comme une pomme, peau dorée et tachetée.|Frais, doux et très juteux.|
+>Coing|PE|pear|#e5bf2f|9-11|2 à 3 semaines au sec. Il parfume toute la pièce.|Garder peau et pépins pour la gelée, ils sont riches en pectine.|Très riche en pectine, une fibre. Traditionnellement recommandé quand l'intestin est dérangé. Toujours consommé cuit.|choix:Frotter le duvet, puis couper avec un grand couteau, la chair est très dure. L'éplucher pour une compote ou un tajine.
+Coing||co|mi,ro,de|cq,cr|Trop dur et âpre cru, il devient rosé et très parfumé cuit.|Gelée, pâte de coing, tajine d'agneau|Comme une grosse poire bosselée, jaune et duveteuse.|Âpre cru, parfumé et miellé cuit.|
+>Raisin|PE|grape|#7aa23c|8-11|Au frais, une semaine. Le sortir une heure avant.|Laver juste avant de manger.|Donne de l'énergie rapide grâce à ses sucres. La peau, surtout noire, contient des polyphénols antioxydants.|
+Chasselas|#c9c25a|cq|de,ju,ta||Petit, doré et juteux, peau fine.|Nature, avec une volaille, tarte|Petits grains ronds et dorés.|Sucré, fin et miellé.|
+Muscat|#4d3560|cq|de,ju,cr||Parfum musqué très intense.|Nature, avec fromage, foie gras|Grains noir bleuté, peau épaisse.|Musqué, très parfumé.|
+Italia|#bccb62|cq|cr,ta||Gros grains charnus, légèrement musqués.|Nature, brochettes fruits et fromage|Gros grains ovales, jaune-vert.|Doux, légèrement musqué.|
+Rosé, rouge sans pépins|#b34d5f|cq,ap|cr,ro||Croquant et sucré, facile pour les enfants en coupant les grains en long.|Goûter, rôti avec feta, salade|Grains allongés roses ou rouges, sans pépins.|Sucré et croquant.|
+Noir (Lavallée, Ribol)|#37284f|cq|ro,de,ju||Gros grains croquants, saveur douce.|Plateau de fromages, cailles aux raisins|Gros grains ronds, noir bleuté.|Doux, peu acide.|
+>Figue|PE|fig|#5d3560|7-10|2 jours au frais, elle est très fragile.|Elle se mange avec la peau. Une petite goutte à la base est un signe de maturité.|Riche en fibres, elle favorise le transit. Apporte du potassium et du calcium. Assez sucrée.|
+Noire ou violette|#4f2f55|cq,ap|ta,ro,co,cr||Sucrée, chair rouge et parfumée.|Avec chèvre et miel, tarte, rôtie, magret|En goutte, peau violet foncé, chair rouge.|Sucré, notes de fruits rouges et de miel.|
+Blanche ou verte|#a9b95b|cq|co,ta,cr||Plus douce, peau fine.|Nature, confiture, jambon cru|En goutte, peau verte, chair rosée.|Doux et miellé.|
+>Kaki|PE|tomato|#ee7a1f|10-1|Laisser mûrir à température ambiante.|Vérifier la variété : l'une se mange molle, l'autre ferme.|Source de fibres et riche en bêta-carotène (vitamine A). Apporte aussi de la vitamine C.|sans:Retirer la collerette verte.
+Muscat (Hachiya)|#ea6a1c|cq|de,co,ju|cr|À manger très mûr, presque gélatineux. Ferme, il est astringent.|À la cuillère, smoothie, mousse|Rond et pointu, orange vif, peau fine et molle.|Très sucré, abricot et vanille.|retirer:Couper le haut et manger la chair à la cuillère.
+Persimon, Fuyu|#f08a2a|cq,cr|ap,ro,de|co|Se croque ferme, comme une pomme. Doux et sucré.|Salade roquette-feta, carpaccio, goûter|Forme de tomate carrée, orange, ferme.|Doux, entre mangue et abricot.|garder:Retirer la collerette verte et couper en quartiers.
+>Grenade|PE|pome|#c22b45|9-1|Plusieurs semaines au frais.|L'ouvrir et l'égrener dans un saladier d'eau, sans éclaboussures.|Riche en polyphénols antioxydants et source de fibres quand on mange les grains. Apporte de la vitamine K.|
+Grenade||cr,ju|cq,as,de||Grains juteux, sucrés et acidulés.|Taboulé, houmous, caviar d'aubergine, yaourt|Ronde, écorce rouge et dure, grains rubis.|Sucré et acidulé.|
+>Rhubarbe|PE|rhub|#cf4f63|4-7|3 à 4 jours au frais, ou en tronçons au congélateur.|Ne manger que les tiges : les feuilles sont toxiques.|Riche en fibres, elle favorise le transit, et peu calorique avant l'ajout de sucre. À limiter en cas de calculs rénaux.|choix:Couper les deux bouts et toutes les feuilles. Retirer les fils si les tiges sont grosses.
+Rhubarbe||co,ta|de,mi|cq|Très acide, à adoucir avec du sucre ou des fraises.|Compote, tarte meringuée, crumble fraise-rhubarbe|Longues tiges roses à vertes.|Très acide et végétal.|
+>Pêche|NO|stone|#f2a05a|6-9|À température ambiante, puis au frais une fois mûre.|Pour peler : 30 secondes dans l'eau bouillante.|Désaltérante et peu calorique. Apporte de la vitamine C, des fibres et du bêta-carotène pour la jaune.|
+Jaune|#f2a04a|ta,cq|ro,de,co,gr||Chair ferme, sucrée et acidulée, tient à la cuisson.|Tarte, rôtie au romarin, confiture|Ronde, veloutée, jaune et rouge.|Sucré et acidulé.|
+Blanche|#f3c3b0|cq|ju,cr,de|ta|Très juteuse et parfumée, plus fragile.|Nature, soupe de pêches, pêche Melba|Ronde, veloutée, rose pâle, chair blanche.|Délicat et très parfumé.|
+Plate|#f1b89a|cq|cr,ap||Petite, très douce, facile à manger à la main.|Goûter, salade à la burrata|Aplatie comme un galet, rose pâle.|Très doux et sucré.|
+De vigne (sanguine)|#8f2d45|co,de|cq,ta,ro||Chair rouge, goût prononcé, en fin d'été.|Confiture, pochée au vin, tarte|Peau grise et duveteuse, chair rouge sang.|Intense, notes de fruits rouges.|
+>Nectarine, brugnon|NO|stone|#d9492f|6-9|À température ambiante, puis au frais une fois mûre.|Peau lisse, inutile de la peler.|Désaltérante et peu calorique. Apporte de la vitamine C et des fibres, surtout avec la peau.|
+Jaune|#df5a30|cq,ta|gr,ro,cr||Ferme et acidulée, parfaite grillée.|Tarte, plancha, salade avec jambon cru|Lisse et brillante, rouge et jaune.|Sucré et acidulé.|
+Blanche|#e2767a|cq|cr,ju,de||Sucrée, douce et juteuse.|Nature, salade de fruits, carpaccio|Lisse, rose-rouge, chair blanche.|Doux et parfumé.|
+>Abricot|NO|stone|#f29a36|6-8|À température ambiante, 2 à 3 jours.|Cuit, il devient plus acide : goûter avant de sucrer.|Riche en bêta-carotène (vitamine A), utile à la vue et à la peau. Source de fibres et de potassium.|
+Bergeron|#ee8a35|ta,co|cq,de,ro||Ferme, sucré et acidulé, le meilleur pour la cuisson.|Tarte, confiture, clafoutis, tajine|Allongé, orange avec une joue rouge.|Équilibré, sucré et acidulé.|
+Orangé de Provence (Polonais)|#f2a545|co,ta|de,ro|cq|Acidulé et charnu, fait pour la cuisine.|Confiture, tarte, abricots rôtis|Moyen, orange marbré de rouge.|Acidulé.|
+Rouge du Roussillon|#ec7c3a|cq,co|ta,de||Petit, taché de rouge, sucré et parfumé.|Nature, confiture, clafoutis|Petit, orange piqueté de rouge.|Sucré et très parfumé.|
+Orangered|#e9683a|cq|ta,ro,de||Précoce, orange vif, sucré et juteux.|Nature, rôti au miel, salade de fruits|Gros, orange foncé à joue rouge.|Sucré et juteux.|
+>Cerise|NO|cherry|#a81c2e|5-7|Au frais, 2 à 3 jours, avec les queues.|Laver sans retirer la queue, sinon elle se gorge d'eau.|Contient des polyphénols antioxydants, de la vitamine C et des fibres. Assez sucrée.|
+Burlat|#8e1a2c|cq|de,co||Précoce, rouge foncé, tendre et très juteuse.|Nature, clafoutis, soupe de cerises|Ronde, rouge pourpre à presque noire.|Sucré et doux.|
+Summit, Bigarreau|#b5283a|cq,de|co,ta,cr||Grosse, ferme, croquante et sucrée.|Clafoutis, forêt-noire, nature|Grosse, en cœur, rouge brillant.|Sucré, peu acide.|
+Napoléon|#e59a70|cq|de,co||Jaune et rose, ferme, sucrée-acidulée.|Nature, cerises à l'eau-de-vie|Jaune et rose.|Sucré et acidulé.|
+Griotte, Montmorency|#cf2533|co,de|ta,mi|cq|Acide, pour la cuisine.|Confiture, tarte, sauce pour canard|Petite, rouge clair et translucide.|Très acide.|
+>Prune|NO|plum|#5d3a78|7-9|À température ambiante, puis quelques jours au frais.|La fine pellicule blanche est naturelle, c'est un signe de fraîcheur.|Riche en fibres et en sorbitol, elle favorise le transit : ne pas en abuser d'un coup. Apporte de la vitamine K.|
+Mirabelle|#f0b52f|ta,co|cq,de,po||Petite, dorée, très sucrée. Spécialité de Lorraine.|Tarte, confiture, clafoutis, avec du porc|Petite, ronde, jaune doré, piquetée de rose.|Très sucré et miellé.|
+Reine-claude|#a3b34a|cq,co|ta,de||Verte, la plus parfumée et juteuse.|Nature, confiture, tarte|Ronde, vert-jaune, voile blanc.|Très sucré et parfumé.|
+Quetsche|#463363|ta,co|de,mi|cr|Ferme, acidulée, peu juteuse : elle ne détrempe pas la pâte.|Tarte alsacienne, confiture, chutney|Allongée, bleu-violet, voile blanc.|Acidulé et corsé.|
+Prune d'Ente|#5c355e|de,co|cq,mi||C'est elle qui donne les pruneaux d'Agen.|Far, tajine, confiture|Ovale, rose violacé.|Sucré et parfumé.|
+Américano-japonaise (rouge, noire, jaune)|#a52f45|cq|cr,ro,ta||Grosse, très juteuse, sucrée à peau acidulée.|Nature, rôtie, salade de fruits|Grosse et ronde, rouge, noire ou jaune, brillante.|Sucré, peau acidulée.|
+>Fraise|RO|straw|#dc2f36|4-9|La manger le jour même, ou 24 heures au frais. La sortir avant.|Laver rapidement avant d'équeuter, jamais l'inverse.|Riche en vitamine C et peu calorique. Apporte de la vitamine B9 et des fibres. Peut provoquer des réactions chez les personnes sensibles.|
+Gariguette|#e04632|cq,de|ta,cr||Allongée, acidulée et parfumée, la première du printemps.|Nature, tarte, fraisier|Allongée et fine, rouge orangé vif.|Acidulé et parfumé.|
+Ciflorette|#e2523a|cq|de,ta|co|Allongée, sucrée et très parfumée, fragile.|Nature, avec chantilly, pavlova|Longue, rouge orangé brillant.|Sucré et très aromatique.|
+Mara des bois|#c62433|cq,de|ta,ap|co|Parfum de fraise des bois.|Nature, pavlova, tartare de fraises|Petite à moyenne, rouge vif.|Fraise des bois, intense.|
+Charlotte|#cf2a34|cq|de,ta,ju||Ronde, sucrée, goût proche de la fraise des bois.|Nature, charlotte, salade de fruits|En cœur, rouge brillant.|Sucré, notes de fraise des bois.|
+Ronde (Clery, Darselect…)|#d62a30|ta,de|cq,co,ju||Ferme et brillante, se tient bien sur un gâteau.|Tarte, fraisier, confiture, smoothie|Grosse et régulière, rouge brillant.|Sucré, peu acide.|
+>Framboise|RO|berry|#d63a62|6-10|24 à 48 heures au frais, en une seule couche.|Ne pas la laver, ou très vite : elle se gorge d'eau.|Riche en fibres et source de vitamine C, avec peu de calories.|
+Framboise||cq,de|ta,co,ju||Parfumée et acidulée. Se congèle très bien à plat.|Tarte, coulis, macaron, confiture|Petite, rouge-rose, creuse et veloutée.|Sucré, acidulé et parfumé.|
+>Myrtille|RO|blue|#46548f|6-9|Une semaine au frais.|Farinées, elles ne tombent pas au fond du gâteau.|Riche en anthocyanes, des pigments antioxydants. Source de fibres et de vitamine K.|
+Myrtille||cq,de|co,ta,ju||Douce et légèrement acidulée.|Muffins, pancakes, tarte, porridge|Petite et ronde, bleu-violet, voile blanc.|Doux, légèrement acidulé.|
+>Mûre|RO|berry|#3c2542|7-10|1 à 2 jours au frais.|Passer le coulis au tamis pour retirer les grains.|Riche en fibres et en antioxydants, source de vitamine C et K.|
+Mûre||co,ta|cq,de,ju||Sucrée et acidulée, pépins présents.|Gelée, crumble pomme-mûre, coulis|Grappe de petits grains noirs et brillants.|Sucré et acidulé.|
+>Groseille, cassis|RO|blue|#cf2a34|6-8|2 à 3 jours au frais, en grappe.|Égrapper avec une fourchette.|Le cassis est très riche en vitamine C. La groseille apporte des fibres et de la vitamine C.|
+Groseille rouge|#d52a32|co|ta,de,as,ju||Très acide et riche en pectine.|Gelée, tarte meringuée, sauce pour gibier|Petites baies rouges et translucides en grappe.|Très acidulé.|
+Cassis|#34234c|co|de,ju,ta|cq|Puissant, acide et tannique.|Gelée, sorbet, coulis, crème de cassis|Petites baies noires en grappe.|Puissant, acide et un peu âpre.|
+Groseille à maquereau|#a9b95c|co,as|ta,cq||Grosse, translucide et acidulée.|Sauce pour le maquereau, confiture, crumble|Grosse baie verte ou rouge, veinée.|Acidulé, plus doux à maturité.|
+>Orange|AG|citrus|#f28a1e|11-5|Une semaine à température ambiante, deux au frais.|Non traitée, pour utiliser le zeste.|Riche en vitamine C et source de vitamine B9. Entière, elle apporte des fibres que le jus n'a presque plus.|
+Navel (de table)|#f28a1e|cq|cr,de,ap||Sans pépins, facile à éplucher et charnue.|Nature, salade à la cannelle, carpaccio|Ronde, avec un petit nombril à la base.|Sucré, légèrement acidulé.|
+Maltaise|#ee7a2c|cq,ju|de,cr||Demi-sanguine de Tunisie, douce et parfumée.|Nature, jus, sauce maltaise|Ovale, orange parfois teintée de rouge.|Doux, parfumé et peu acide.|
+Valencia (à jus)|#f3982c|ju|de,as|cq|Peau fine et beaucoup de jus.|Jus, gâteau à l'orange, sauce|Ronde et lisse, peau fine.|Sucré et acidulé, très juteux.|
+Sanguine (Tarocco, Moro)|#c53a2c|ju,cr|cq,de||Chair rouge, notes de fruits rouges.|Salade de fenouil, jus, tarte|Orange tachée de rouge, chair rouge.|Acidulé, notes de fruits rouges.|
+Amère (bigarade)|#ec7e1c|co|as,mi|cq|Immangeable nature, parfaite cuite. Saison très courte en janvier-février.|Marmelade, canard à l'orange|Peau épaisse et rugueuse, orange vif.|Très amer et acide.|
+>Clémentine, mandarine|AG|citrus|#f2791a|10-2|Une semaine au frais, en couche aérée.|Avec ses feuilles, l'aspect des feuilles indique la fraîcheur.|Source de vitamine C, pratique en goûter et peu calorique.|
+Clémentine (Corse)|#f2791a|cq|de,ju,cr,co||Sans pépins ou presque, acidulée.|Goûter, gâteau, confiture, crème|Petite et ronde, orange brillant, souvent feuillue.|Sucré et acidulé.|
+Mandarine|#f08c22|cq|ju,co,de||Plus parfumée, avec pépins.|Nature, sorbet, marmelade|Petite, aplatie, peau lâche.|Très parfumé et sucré.|
+Nadorcott, Orri (tardives)|#ee6a1c|cq,ju|cr||Très juteuses, prennent le relais en fin d'hiver.|Nature, jus, salade d'agrumes|Aplatie, orange foncé, peau fine.|Sucré, vif et juteux.|
+>Citron|AG|citrus|#f3d432|1-12|Deux semaines et plus au frais.|Le rouler sous la paume avant de le presser.|Riche en vitamine C. Son jus aide à mieux absorber le fer des végétaux et permet de moins saler. Son acidité peut attaquer l'émail des dents.|
+Jaune|#f3d432|as,de|ju,co,mi||Acide et frais. Choisir non traité pour le zeste.|Tarte au citron, poisson, vinaigrette|Ovale, jaune vif.|Acide et frais.|
+Vert|#86b53a|as,ju|de,ap||Plus parfumé, sans pépins ou presque.|Ceviche, guacamole, mojito, curry|Petit et rond, vert brillant.|Acide et très parfumé.|
+De Menton|#f5d94c|de,as|co,cr||Peu amer, zeste très parfumé, se mange même en fines tranches.|Tarte, carpaccio, confit|Gros, jaune vif, peau épaisse, souvent feuillu.|Peu amer, acidité douce.|
+Caviar|#a8b060|as|ap|co|Petites perles acidulées qui éclatent en bouche.|Huîtres, saint-jacques, tartare|Petit et allongé, perles à l'intérieur.|Acidulé, notes de pamplemousse.|
+Combava|#5d9440|as||cq,ju|On utilise surtout le zeste et les feuilles, très puissants.|Rougail, curry thaï, marinade|Petit, vert, peau très bosselée.|Puissant, citronnelle et citron vert.|
+Yuzu|#e8cf3a|as,de|ju||Entre mandarine, citron et pamplemousse. Rare et cher, garder le zeste.|Vinaigrette, crème, poisson cru|Rond, jaune, peau bosselée.|Mandarine, citron et pamplemousse.|
+Cédrat|#e2d44a|co|as,de|ju|Très peu de jus, c'est l'écorce épaisse qu'on utilise.|Écorce confite, marmelade, copeaux|Très gros, jaune, écorce épaisse et bosselée.|Doux et parfumé, peu acide.|
+Bergamote|#cfd04a|as,de|co|cq|Parfum du thé Earl Grey, jus amer et acide.|Crème, sablés, vinaigrette|Ronde, jaune-vert et lisse.|Acide, amer et floral.|
+>Pomelo, pamplemousse|AG|citrus|#ee8f6a|11-5|10 jours au frais.|Il interagit avec certains médicaments : en cas de traitement, demander à son pharmacien.|Riche en vitamine C et peu calorique. Attention : il modifie l'effet de certains médicaments, demander à son pharmacien.|
+Pomelo rose ou rouge|#ee7b62|cq,cr|ju,de||Doux et juteux, peu amer.|Salade avocat-crevettes, jus, grillé au sucre|Gros et rond, peau jaune rosé, chair rose ou rouge.|Doux, légèrement amer.|
+Pomelo blanc ou jaune|#f0d56a|ju|cq,cr||Plus amer et plus acide.|Jus, salade, cocktail|Gros et rond, peau et chair jaunes.|Amer et acide.|
+>Kumquat|AG|plum|#f2952a|11-3|Une à deux semaines au frais.|Le rouler entre les doigts, puis le manger entier avec la peau.|Source de vitamine C et de fibres, car on le mange avec la peau.|garder:Le laver et le manger entier, sans les pépins.
+Kumquat||co,cq|ap,mi,as,de||Peau sucrée, chair acide.|Confit, marmelade, canard, salade|Comme une mini-orange ovale.|Peau sucrée, chair acide.|
+>Kiwi|EX|kiwi|#86ad3a|11-5|Au frais. Pour le faire mûrir : à côté d'une pomme.|Cru, il fait tourner les laitages et empêche la gélatine de prendre.|Très riche en vitamine C : un seul fruit couvre une grande partie des besoins de la journée. Riche en fibres, il favorise le transit. Allergie possible.|retirer:Le couper en deux et le manger à la cuillère, ou l'éplucher.
+Vert (Hayward)|#86ad3a|cq|de,ju,cr,co||Acidulé, le plus tonique.|À la cuillère, salade de fruits, smoothie, tarte minute|Ovale, peau brune et duveteuse, chair verte.|Acidulé et frais.|
+Jaune (gold)|#e6c03a|cq|cr,ju,de|co|Plus sucré, peu acide, peau lisse.|Goûter des enfants, carpaccio, salsa avec poisson|Ovale, peau lisse et bronze, chair jaune.|Doux et sucré, notes tropicales.|
+Rouge|#b8484a|cq|cr,de|co|Cœur rouge, notes de fruits rouges, saison courte.|Nature, décor de pavlova|Peau brune et lisse, cœur rouge.|Sucré, notes de fruits rouges.|
+Kiwaï (mini-kiwi)|#7d9f3f|cq,ap|cr,de||Taille d'une grosse baie, se mange entier avec la peau. En septembre-octobre.|Nature, brochettes, décor de tarte|Petite baie verte et lisse, sans duvet.|Sucré et acidulé.|garder:Le laver et le croquer entier.
+>Banane|EX|banana|#f2cf3e|1-12|À température ambiante, seule.|Trop mûre : la congeler en rondelles pour un smoothie ou une glace.|Donne de l'énergie et apporte du potassium et de la vitamine B6. Pratique avant le sport. Plus elle est mûre, plus elle est sucrée.|
+Dessert (Cavendish)|#f2cf3e|cq,de|ju,po||Douce et fondante. Très mûre, elle remplace une partie du sucre.|Banana bread, flambée, milk-shake, pancakes|Longue et courbée, jaune.|Doux et sucré.|
+Frécinette|#ecc137|cq|po,de||Mini-banane très sucrée et parfumée.|Goûter, flambée entière, brochettes|Toute petite, jaune, peau fine.|Très sucré et parfumé.|
+Rose|#b2604d|cq|de,po||Chair crème légèrement framboisée.|Nature, salade de fruits exotiques|Courte, peau rose à pourpre.|Doux, légèrement framboisé.|
+Plantain|#b7b04a|po,fr|va,mi,ap|cq|Toujours à cuire. Verte : salée et farineuse. Noire : sucrée.|Alloco, bananes pesées, chips|Grosse et anguleuse, verte, jaune ou noire.|Neutre verte, sucré bien mûre.|
+>Ananas|EX|pine|#eeb62f|1-12|À température ambiante, puis coupé au frais 2 à 3 jours.|Il est mûr si une feuille du centre se détache facilement.|Source de vitamine C et de manganèse. Frais, il contient de la bromélaïne, une enzyme qui aide à digérer les protéines.|retirer:Couper les deux bouts, retirer l'écorce de haut en bas, puis les yeux et le cœur dur.
+Cayenne, Extra Sweet|#eeb62f|cq,de|gr,ju,mi,co||Juteux et sucré.|Rôti à la vanille, porc au caramel, carpaccio|Gros et ovale, écorce verte à orangée.|Sucré et acidulé.|
+Victoria|#f0a52c|cq|de,ro,gr||Petit, le plus parfumé, cœur tendre qui se mange. Réunion et Maurice.|Nature, rôti entier, carpaccio|Petit, écorce jaune doré.|Très sucré et parfumé.|retirer:Couper les deux bouts et retirer l'écorce. Le cœur est tendre et se mange.
+Pain de sucre|#b9c45a|cq,ju|cr,gr||Reste vert à maturité, chair blanche, très peu acide.|Nature, jus, salade|Allongé et conique, écorce verte, chair blanche.|Très doux, presque sans acidité.|
+>Mangue|EX|mango|#e8853a|1-12|À température ambiante jusqu'à maturité, puis au frais.|Se fier au toucher et au parfum, pas à la couleur.|Riche en vitamine C et en bêta-carotène (vitamine A). Apporte aussi des fibres.|retirer:Couper de chaque côté du noyau plat, quadriller la chair et retourner la peau.
+Kent|#df7a3c|cq,cr|de,ju,ap||Sans fibres, juteuse et sucrée.|Tartare avocat-mangue, carpaccio, pavlova|Grosse et ovale, verte avec du rouge.|Sucré et fondant.|
+Keitt|#8fae4a|cq,cr|de,ju||Reste verte même mûre, chair ferme, peu fibreuse.|Salade thaï, carpaccio, mousse|Grosse, verte même mûre.|Sucré, légèrement acidulé.|
+Amélie|#dba13f|cq,ju|de,co||Chair orange, fondante et acidulée, au printemps.|Nature, sorbet, smoothie|Ronde, vert-jaune, chair orange.|Parfumé, notes d'abricot.|
+Verte (non mûre)|#79a648|cr,as|mi,ap|de|Ferme et acide, utilisée comme un légume.|Som tam, achards, rougail, chutney|Ferme, verte, chair pâle.|Acide et végétal.|
+>Avocat|EX|avocado|#4d6b35|10-5|À température ambiante jusqu'à maturité. Coupé : citron et film au contact.|Pour l'accélérer, l'enfermer avec une banane ou une pomme.|Riche en bonnes graisses insaturées, comme l'huile d'olive, et en fibres. Source de potassium et de vitamine E. Nourrissant, donc assez calorique.|retirer:Couper en deux, tourner, retirer le noyau et prélever la chair à la cuillère.
+Hass|#3f3b33|ap,cr|as,de,ju|mi|Peau noire et granuleuse, chair crémeuse au goût de noisette.|Guacamole, toast, houmous d'avocat, mousse choco|Ovale, peau granuleuse, verte puis noire.|Beurré, noisette.|
+Fuerte, Bacon, Ettinger|#5d8a3f|cr|ap,ju|mi|Peau lisse et verte, plus léger et moins gras.|Avocat-crevettes, salade, makis|En poire, peau verte, fine et lisse.|Doux et plus léger.|
+>Litchi|EX|plum|#cf5a5c|11-2|À température ambiante 2 jours, puis au frais.|Pour un jeune enfant, retirer le noyau et couper le fruit.|Riche en vitamine C. Assez sucré. Ne pas en manger de grandes quantités à jeun, surtout les enfants.|
+Litchi||cq|de,ju,cr||Parfum de rose, chair translucide.|Nature, salade exotique, sorbet, crevettes|Petit, écorce rose-rouge et rugueuse, chair blanche.|Sucré, rose et raisin.|
+>Fruit de la passion|EX|passion|#5f2f5e|1-12|Une semaine à température ambiante.|Fripé, il est à point.|Très riche en fibres grâce à ses graines. Apporte de la vitamine C et du bêta-carotène.|retirer:Le couper en deux et prélever la pulpe à la cuillère. Les graines se mangent.
+Violet|#5f2f5e|de,ju|cq,as||Très parfumé et acidulé.|Pavlova, coulis, cocktail, sauce saint-jacques|Petit et rond, peau violette, pulpe jaune à graines.|Acidulé et très parfumé.|
+Grenadille|#e39a3a|cq|de,ju||Coque orange, pulpe plus douce et sucrée.|À la cuillère, yaourt, salade de fruits|Ronde, coque orange et lisse, pulpe grise.|Doux et floral.|
+>Papaye|EX|mango|#ec8a3c|1-12|À température ambiante, puis au frais une fois mûre.|Un filet de citron vert relève beaucoup son goût.|Très riche en vitamine C, source de bêta-carotène. Fraîche, elle contient de la papaïne, une enzyme. La papaye verte est déconseillée pendant la grossesse.|retirer:L'éplucher, la couper en deux et retirer les graines noires.
+Mûre (Solo)|#ee9440|cq,ju|cr,de|mi|Douce et fondante, peu acide.|Au citron vert, smoothie, avec jambon cru|En poire, jaune orangé, graines noires.|Doux, peu acide.|
+Verte|#7fa64c|cr|ga,mi|cq|Croquante, utilisée comme un légume.|Som tam, gratin, achards|Ferme, peau verte, chair blanche.|Neutre et frais.|
+>Fruit du dragon (pitaya)|EX|dragon|#d93a78|6-12|Quelques jours au frais.|Servir bien froid avec du citron vert.|Riche en eau et en fibres, peu calorique. La variété rouge contient des pigments antioxydants et peut colorer les urines, sans gravité.|retirer:Le couper en deux et prélever la chair à la cuillère. Les graines se mangent.
+Pitaya||cq|ju,cr,de|mi|Chair blanche ou rouge, rafraîchissante. La rouge et la jaune ont plus de goût.|Smoothie bowl, salade de fruits, carpaccio|Rose vif à écailles vertes, chair à petites graines noires.|Doux et discret, entre kiwi et poire.|
+>Melon|EX|melon|#f09a4a|6-9|À température ambiante, puis au frais une fois mûr.|Lourd, parfumé, avec un pédoncule qui se craquelle : il est mûr.|Riche en eau et peu calorique. Le melon orange est riche en bêta-carotène (vitamine A). Apporte aussi de la vitamine C et du potassium.|
+Charentais|#f09a4a|cq,cr|ap,so,ju||Chair orange, très parfumée.|Avec jambon cru, soupe froide à la menthe, billes|Rond, vert-gris, côtes marquées, chair orange.|Sucré et très parfumé.|
+Canari (jaune)|#f0d445|cq|cr,ju,ap||Chair blanche, juteuse et douce.|Salade de fruits, smoothie, feta-menthe|Ovale, jaune vif, chair blanche.|Doux et frais.|
+Galia|#cfc06a|cq|cr,ap||Peau brodée, chair verte sucrée.|Nature, brochettes, salade|Rond, peau brodée jaune-vert, chair verte.|Sucré, légèrement musqué.|
+Piel de sapo|#5f8444|cq|cr,ju||Peau verte, chair blanche très juteuse, bonne conservation.|Nature, carpaccio, gaspacho|Ovale, vert foncé tacheté, chair blanche.|Doux et très juteux.|
+>Pastèque|EX|water|#e0404a|6-9|Entière : une semaine. Coupée : 2 jours au frais.|Une tache jaune sur la peau est un bon signe de maturité.|Composée d'environ 90 % d'eau, elle hydrate et contient peu de calories. Apporte du lycopène, un antioxydant.|
+Rouge|#e0404a|cq,ju|cr,ap,gr||Très désaltérante.|Salade pastèque-feta, jus, brochettes, gaspacho|Grosse, écorce verte, chair rouge.|Sucré et frais.|
+À confiture (gigérine)|#b7cf8a|co||cq|Chair verte et ferme, sans goût crue.|Confiture citron-vanille, fruits confits|Ronde, écorce verte marbrée, chair pâle.|Neutre, il prend le goût du sucre et des épices.|
+>Noix de coco|EX|coco|#7a5136|1-12|Entière : quelques semaines. Ouverte : 3 jours au frais.|La secouer : on doit entendre l'eau.|Très énergétique et riche en fibres. Elle contient beaucoup de graisses saturées, à consommer en petite quantité.|retirer:Percer un œil pour vider l'eau, casser la coque au marteau, puis décoller la chair.
+Noix de coco||de,ap|mi,ju,cq||Chair ferme et grasse.|Rochers, curry, copeaux grillés, flan|Coque brune et fibreuse, chair blanche.|Doux, lacté et un peu sucré.|
+>Physalis|RO|plum|#f0a52e|8-12|Plusieurs semaines dans son enveloppe.|Retirer l'enveloppe et rincer, le fruit est un peu collant.|Source de vitamine C et de bêta-carotène, peu calorique.|
+Physalis||cq,de|ap,co,cr||Petit fruit orange acidulé dans une lanterne de papier.|Décor, trempé au chocolat, salade|Petite baie orange dans une enveloppe de papier.|Acidulé, entre tomate et ananas.|
+>Châtaigne, marron|SE|nut|#7b4426|10-12|Au frais, une semaine. Elle se dessèche vite.|Inciser la peau avant cuisson, sinon elle éclate.|Riche en amidon, elle donne une énergie durable. Source de fibres, de potassium et de vitamine B6. Naturellement sans gluten.|retirer:Inciser, cuire, puis retirer la coque et la petite peau brune tant que c'est chaud.
+Châtaigne||ro,mi|so,pu,de,fa|cr|Farineuse et sucrée.|Grillées, velouté, dinde farcie, crème de marrons|Coque brune et brillante, chair crème.|Doux, sucré et farineux.|
+>Noix, noisette, amande|SE|nut|#b08a5a|8-12|Sèches : plusieurs mois. Fraîches : quelques jours au frais.|Les torréfier 8 minutes au four pour révéler le goût.|Riches en bonnes graisses, en fibres et en magnésium. Une petite poignée par jour suffit, car elles sont caloriques. Allergènes à signaler, et pas de fruits entiers avant 5 ans : risque d'étouffement.|
+Noix|#b8935f|ap,de|cr,ta,as||Fraîche en septembre-octobre : retirer la peau, elle est amère.|Salade d'endives, gâteau, pesto, fromage|Coque ronde et ridée, cerneau beige.|Doux, boisé, un peu amer.|
+Noisette|#a56a36|de,ap|as,so||Croquante et douce.|Praliné, crumble, velouté de courge|Petite coque ronde et brune.|Doux et beurré.|
+Amande fraîche|#a9bf7a|cq,ap|cr,de||Coque verte et veloutée, en début d'été.|Nature, salade d'été, avec abricots|Coque verte et veloutée, amande blanche.|Délicat et laiteux.|
 `;
 </script>
 <script>
@@ -520,10 +524,10 @@ for(const l of CATALOGUE.trim().split('\n')){
   if(l[0]==='>'){
     const mois=new Set;
     for(const r of c[4].split(',')){let [a,b]=r.split('-').map(Number);b=b||a;for(let m=a;;m=m%12+1){mois.add(m);if(m===b)break}}
-    FAM.push({type:FRUITS.has(c[1])?'Fruit':'Légume',nom:c[0].slice(1),rayon:c[1],forme:c[2],col:c[3],mois,garde:c[5],geste:c[6],bien:c[7],v:[]});
+    FAM.push({type:FRUITS.has(c[1])?'Fruit':'Légume',nom:c[0].slice(1),rayon:c[1],forme:c[2],col:c[3],mois,garde:c[5],geste:c[6],bien:c[7],prep:c[8],v:[]});
   }else{
     const f=FAM[FAM.length-1];
-    const v={f,nom:c[0],col:c[1]||f.col,ok:sp(c[2]),bof:sp(c[3]),non:sp(c[4]),car:c[5],plats:c[6].split(/, (?![^(]*\))/),aspect:c[7],gout:c[8]};
+    const v={f,nom:c[0],col:c[1]||f.col,ok:sp(c[2]),bof:sp(c[3]),non:sp(c[4]),car:c[5],plats:c[6].split(/, (?![^(]*\))/),aspect:c[7],gout:c[8],prep:c[9]||f.prep};
     f.v.push(v);ALL.push(v);
   }
 }
@@ -627,19 +631,23 @@ function liste(){
 }
 
 /* fiche */
+const PEAU={retirer:'Peau à retirer',garder:'Pas besoin d’éplucher',choix:'Peau : au choix',sans:''};
+const prep=v=>{if(!v.prep)return null;const i=v.prep.indexOf(':');return{cle:v.prep.slice(0,i),peau:PEAU[v.prep.slice(0,i)],texte:v.prep.slice(i+1)}};
 const noms=a=>a.map(k=>U[k]).join(' · ');
 const bas=a=>a.map(k=>U[k].toLowerCase()).join(' ; ');
 function message(v){
-  return `${v.seul?'':v.f.nom+' : '}${v.titre}\n${v.car}\nIdéal pour : ${bas(v.ok)}.\nIdées : ${v.plats.join(', ')}.${v.non.length?`\nÀ éviter : ${bas(v.non)}.`:''}\nBienfaits : ${v.f.bien}\nBon à savoir : ${v.f.geste}\nConservation : ${v.f.garde}`;
+  const pr=prep(v);
+  return `${v.seul?'':v.f.nom+' : '}${v.titre}\n${v.car}\nIdéal pour : ${bas(v.ok)}.\nIdées : ${v.plats.join(', ')}.${v.non.length?`\nÀ éviter : ${bas(v.non)}.`:''}${pr?'\nPréparation : '+(pr.peau?pr.peau.replace('Peau : au choix','Peau au choix')+'. ':'')+pr.texte:''}\nBienfaits : ${v.f.bien}\nBon à savoir : ${v.f.geste}\nConservation : ${v.f.garde}`;
 }
 function fiche(){
-  const v=cur,f=v.f;
+  const v=cur,f=v.f,pr=prep(v);
   $('hero').style.setProperty('--f',`color-mix(in srgb,${v.col} 34%,#fff)`);
   $('hero').innerHTML=`<div><p class="fam">${f.type}${v.seul?'':' · '+f.nom}</p><h2>${v.titre}</h2><p>${v.car}</p></div>${dessin(f.forme,v.col)}`;
   const cles=Object.keys(U).filter(k=>f.v.some(x=>x.ok.includes(k)));
   $('body').innerHTML=
   (v.seul?'':`<div class="vs" role="group" aria-label="Variétés">${f.v.map(x=>`<button type="button" data-id="${x.id}" aria-pressed="${x===v}">${x.nom}</button>`).join('')}</div>`)+
   `<section><h3>Idéal pour</h3><ul class="best">${v.ok.map(k=>`<li>${U[k]}</li>`).join('')}</ul><dl class="oth">${v.bof.length?`<div><dt>Possible</dt><dd>${noms(v.bof)}</dd></div>`:''}${v.non.length?`<div class="no"><dt>À éviter</dt><dd>${noms(v.non)}</dd></div>`:''}</dl></section>
+  ${pr?`<section><h3>Préparation</h3>${pr.peau?`<p class="peau ${pr.cle}">${pr.peau}</p>`:''}<p class="pt">${pr.texte}</p></section>`:''}
   <div class="two"><section><h3>Aspect</h3><p>${v.aspect}</p></section><section><h3>Goût</h3><p>${v.gout}</p></section></div>
   <section><h3>Bienfaits sur la santé</h3><p class="sante">${f.bien}</p></section>
   <div class="two"><section><h3>Idées de plats</h3><ul>${v.plats.map(p=>`<li>${p[0].toUpperCase()+p.slice(1)}</li>`).join('')}</ul></section>
@@ -675,7 +683,7 @@ addEventListener('click',e=>{
 });
 addEventListener('hashchange',()=>ouvre(location.hash.slice(1),1));
 for(const i of['q','t','u','s'])$(i).addEventListener('input',liste);
-addEventListener('claude:export',e=>e.detail.setRows('#list',ALL.map(v=>({Type:v.f.type,Famille:v.f.nom,Variété:v.titre,Idéal:noms(v.ok),Possible:noms(v.bof),'À éviter':noms(v.non),Caractère:v.car,Aspect:v.aspect,Goût:v.gout,Bienfaits:v.f.bien,Plats:v.plats.join(', '),Conservation:v.f.garde}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',ALL.map(v=>({Type:v.f.type,Famille:v.f.nom,Variété:v.titre,Idéal:noms(v.ok),Possible:noms(v.bof),'À éviter':noms(v.non),Caractère:v.car,Aspect:v.aspect,Goût:v.gout,Préparation:v.prep?[prep(v).peau,prep(v).texte].filter(Boolean).join('. '):'',Bienfaits:v.f.bien,Plats:v.plats.join(', '),Conservation:v.f.garde}))));
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({t:type(),q:$('q').value,u:$('u').value,s:$('s').checked,id:cur.id,f:$('app').classList.contains('fiche')}));
 const start=d=>{
