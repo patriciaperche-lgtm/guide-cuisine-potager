@@ -76,6 +76,7 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .bt{min-height:44px;border:1px solid var(--line);border-radius:12px;background:none;padding:8px 18px;font-weight:600}.bt:hover{background:var(--pale)}
 .bt.ok{background:#f4c430;color:#17251b;border-color:#f4c430}.bt.no{color:var(--no)}.bt:disabled{opacity:.6;cursor:default}
+#vr{margin-top:16px;border-color:#17251b33}#vr:hover{background:#ffd94f}#rec{scroll-margin-top:64px}
 #dlg{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);padding:22px clamp(16px,4vw,28px)}
 #dlg::backdrop{background:#0009}
 #rf{display:grid;gap:14px}#rf h3{margin:0}#rf p{margin:0}
@@ -675,7 +676,7 @@ function message(v){
 function fiche(){
   const v=cur,f=v.f,pr=prep(v);
   $('hero').style.setProperty('--f',`color-mix(in srgb,${v.col} 34%,#fff)`);
-  $('hero').innerHTML=`<div><p class="fam">${f.type}${v.seul?'':' · '+f.nom}</p><h2>${v.titre}</h2><p>${v.car}</p></div>${dessin(f.forme,v.col)}`;
+  $('hero').innerHTML=`<div><p class="fam">${f.type}${v.seul?'':' · '+f.nom}</p><h2>${v.titre}</h2><p>${v.car}</p>${RECETTES_URL?'<button type="button" class="bt ok" id="vr" data-rc="voir">Recettes</button>':''}</div>${dessin(f.forme,v.col)}`;
   const cles=Object.keys(U).filter(k=>f.v.some(x=>x.ok.includes(k)));
   $('body').innerHTML=
   (v.seul?'':`<div class="vs" role="group" aria-label="Variétés">${f.v.map(x=>`<button type="button" data-id="${x.id}" aria-pressed="${x===v}">${x.nom}</button>`).join('')}</div>`)+
@@ -719,6 +720,7 @@ async function charge(){
 }
 function recettes(){
   const z=$('rec');if(!z)return;
+  $('vr').textContent=RC?(pour(cur).length?`Voir les recettes (${pour(cur).length})`:'Ajouter une recette'):'Recettes';
   const v=cur,ouvertes=new Set([...z.querySelectorAll('details[open]')].map(d=>d.dataset.r));
   let h='<h3>Recettes</h3>';
   if(rcErr)h+='<p>Les recettes n’ont pas pu être chargées.</p><div class="act"><button type="button" class="bt" data-rc="charge">Réessayer</button></div>';
@@ -781,6 +783,7 @@ const texteRecette=r=>`${r.titre}\n${[r.temps,r.personnes].filter(Boolean).join(
 addEventListener('click',ev=>{
   const b=ev.target.closest('[data-rc]');if(!b)return;
   const a=b.dataset.rc,r=RC?.find(x=>x.id===b.closest('details')?.dataset.r);
+  if(a==='voir'){if(RC&&!pour(cur).length)saisie();else $('rec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
   if(a==='charge')charge();
   if(a==='ajout')saisie();
   if(a==='modif'&&r)saisie(r);
