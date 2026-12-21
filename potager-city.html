@@ -22,6 +22,8 @@ button{cursor:pointer}
 #tools{padding:18px 16px 12px;display:grid;gap:10px;background:#1d5a33;color:#fff}
 #tools h1{font-size:26px;font-weight:800}
 #tools label{font-size:14px;display:grid;gap:4px}
+#tr{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:#f4c430;color:#17251b;font-weight:600;text-decoration:none}#tr:hover{background:#ffd94f}
+.rc .act a.bt{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
 #tools input[type=search],#tools select{width:100%;height:44px;border:0;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:#17251b;color-scheme:light}
 #t{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #t legend{font-size:14px;padding:0;margin-bottom:4px}
@@ -102,6 +104,7 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 <aside id="side">
 <div id="tools">
 <h1>Potager City</h1>
+<a id="tr" href="#recettes" hidden>Toutes les recettes</a>
 <label for="q">Produit ou variété<input type="search" id="q" placeholder="Bintje, blette, kiwi…" autocomplete="off"></label>
 <fieldset id="t"><legend>Fruit ou légume ?</legend><label><input type="radio" name="t" id="t0" value="" checked><span>Tous</span></label><label><input type="radio" name="t" id="t1" value="Fruit"><span>Fruits</span></label><label><input type="radio" name="t" id="t2" value="Légume"><span>Légumes</span></label></fieldset>
 <label for="u">Pour en faire quoi ?<select id="u"><option value="">Tous les usages</option></select></label>
@@ -122,9 +125,7 @@ h3{font-size:23px;font-weight:700;margin-bottom:12px}
 <div class="duo"><label>Temps<input name="temps" maxlength="40" placeholder="45 min" autocomplete="off"></label><label>Pour combien ?<input name="personnes" maxlength="40" placeholder="4 personnes" autocomplete="off"></label></div>
 <label>Ingrédients <small>Un par ligne</small><textarea name="ingredients" rows="6" maxlength="4000"></textarea></label>
 <label>Étapes <small>Une par ligne, sans numéro</small><textarea name="etapes" rows="7" maxlength="8000"></textarea></label>
-<label>Code d’équipe<input type="password" name="code" autocomplete="off"></label>
-<label class="ck"><input type="checkbox" name="garder">Retenir le code sur cet appareil (pas sur un appareil partagé)</label>
-<p class="src">La recette sera visible par toutes les personnes qui ont le lien. N’y mettez aucune information sur un client.</p>
+<p class="src">La recette sera visible par toutes les personnes qui ont le lien, et chacun pourra la modifier. N’y mettez aucune information sur un client.</p>
 <p id="rerr" role="alert"></p>
 <div class="act"><button type="submit" class="bt ok" id="rok">Enregistrer</button><button type="button" class="bt" id="rnon">Annuler</button><button type="button" class="bt no" id="rsup">Supprimer la recette</button></div>
 </form></dialog>
@@ -637,7 +638,7 @@ const dessin=(forme,col)=>`<svg viewBox="0 0 200 200" aria-hidden="true" style="
 $('u').insertAdjacentHTML('beforeend',Object.entries(U).map(([k,t])=>`<option value="${k}">${t}</option>`).join(''));
 let cur=ALL[0];
 const ligne=(v,titre,sous,f)=>`<button type="button" class="it" data-id="${v.id}" ${f?'data-f="1"':''}>${dessin(v.f.forme,f?v.f.col:v.col)}<span><b>${titre}</b>${sous?`<small>${sous}</small>`:''}</span></button>`;
-function marque(){for(const b of $('list').querySelectorAll('.it'))b.setAttribute('aria-current',b.dataset.id===cur.id||!!(b.dataset.f&&cur.f.v[0].id===b.dataset.id))}
+function marque(){for(const b of $('list').querySelectorAll('.it'))b.setAttribute('aria-current',vue!=='toutes'&&(b.dataset.id===cur.id||!!(b.dataset.f&&cur.f.v[0].id===b.dataset.id)))}
 const type=()=>document.querySelector('#t input:checked').value;
 function liste(){
   const mots=norm($('q').value).split(/\s+/).filter(Boolean).map(m=>m.length>3?m.replace(/[sx]$/,''):m),u=$('u').value,s=$('s').checked,t=type();
@@ -674,6 +675,7 @@ function message(v){
   return `${v.seul?'':v.f.nom+' : '}${v.titre}\n${v.car}\nIdéal pour : ${bas(v.ok)}.\nIdées : ${v.plats.join(', ')}.${v.non.length?`\nÀ éviter : ${bas(v.non)}.`:''}${pr?'\nPréparation : '+(pr.peau?pr.peau.replace('Peau : au choix','Peau au choix')+'. ':'')+pr.texte:''}\nBienfaits : ${v.f.bien}\nBon à savoir : ${v.f.geste}\nConservation : ${v.f.garde}`;
 }
 function fiche(){
+  vue='fiche';
   const v=cur,f=v.f,pr=prep(v);
   $('hero').style.setProperty('--f',`color-mix(in srgb,${v.col} 34%,#fff)`);
   $('hero').innerHTML=`<div><p class="fam">${f.type}${v.seul?'':' · '+f.nom}</p><h2>${v.titre}</h2><p>${v.car}</p>${RECETTES_URL?'<button type="button" class="bt ok" id="vr" data-rc="voir">Recettes</button>':''}</div>${dessin(f.forme,v.col)}`;
@@ -696,10 +698,9 @@ function fiche(){
 }
 
 /* recettes : lues et enregistrées dans le tableau Google de l'équipe */
-let RC=null,rcErr=false,edit=null,avant='',envoi=false;
-const CLE='potager-code';
-const coffre={lit(){try{return localStorage.getItem(CLE)||''}catch{return''}},met(x){try{x?localStorage.setItem(CLE,x):localStorage.removeItem(CLE)}catch{}}};
-let codeVu=coffre.lit();
+/* Mot fixe, public : il doit être aussi dans la case B1 de l'onglet Réglages du tableau. Il ne protège rien, l'écriture est ouverte à tous. */
+const OUVERT='recettes-ouvertes';
+let RC=null,rcErr=false,edit=null,avant='',envoi=false,vue='fiche';
 const lignesDe=t=>String(t).split('\n').map(x=>x.trim()).filter(Boolean);
 const fam=v=>'famille:'+slug(v.f.nom);
 const pour=v=>RC.filter(r=>r.cible===v.id||r.cible===fam(v)).sort((a,b)=>a.titre.localeCompare(b.titre,'fr'));
@@ -718,7 +719,31 @@ async function charge(){
   try{const j=await google();if(!j.ok)throw Error();RC=j.recettes}catch{rcErr=!RC}
   recettes();
 }
+const carte=(r,info,boutons,ouv)=>`<details class="rc" data-r="${esc(r.id)}"${ouv?' open':''}><summary>${esc(r.titre)}${info?`<small>${esc(info)}</small>`:''}</summary><div><h4>Ingrédients</h4><ul>${lignesDe(r.ingredients).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Étapes</h4><ol>${lignesDe(r.etapes).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="act">${boutons}</div></div></details>`;
+function toutes(){
+  vue='toutes';
+  const ouvertes=new Set([...$('body').querySelectorAll('details[open]')].map(d=>d.dataset.r));
+  $('hero').style.setProperty('--f','#f6e7b0');
+  $('hero').innerHTML='<div><p class="fam">Potager City</p><h2>Toutes les recettes</h2><p>Les recettes de l’équipe, rangées par produit. Pour en ajouter une, ouvrez la fiche du produit et cliquez sur « Ajouter une recette ».</p></div>';
+  let h='';
+  if(rcErr)h='<p>Les recettes n’ont pas pu être chargées.</p><div class="act"><button type="button" class="bt" data-rc="charge">Réessayer</button></div>';
+  else if(!RC)h='<p>Chargement des recettes…</p>';
+  else if(!RC.length)h='<p>Pas encore de recette. Ouvrez la fiche d’un produit et cliquez sur « Ajouter une recette ».</p>';
+  else{
+    const g=new Map;
+    for(const r of [...RC].sort((a,b)=>a.produit.localeCompare(b.produit,'fr')||a.titre.localeCompare(b.titre,'fr'))){
+      const v=ALL.find(x=>x.id===r.cible)||ALL.find(x=>fam(x)===r.cible);
+      const k=v?(r.cible===fam(v)?(v.seul?v.titre:v.f.nom+' (toutes les variétés)'):(v.seul?'':v.f.nom+' : ')+v.titre):r.produit;
+      if(!g.has(k))g.set(k,{v,l:[]});g.get(k).l.push(r);
+    }
+    h=[...g].map(([k,{v,l}])=>`<section><h3>${esc(k)}</h3>${l.map(r=>carte(r,[r.temps,r.personnes].filter(Boolean).join(' · '),`<button type="button" class="bt ok" data-rc="copie">Copier la recette</button>${v?`<a class="bt" href="#${v.id}">Voir la fiche</a>`:''}`,ouvertes.has(r.id))).join('')}</section>`).join('');
+  }
+  $('body').innerHTML=h;
+  marque();
+}
 function recettes(){
+  if($('tr'))$('tr').textContent='Toutes les recettes'+(RC?` (${RC.length})`:'');
+  if(vue==='toutes'){toutes();return}
   const z=$('rec');if(!z)return;
   $('vr').textContent=RC?(pour(cur).length?`Voir les recettes (${pour(cur).length})`:'Ajouter une recette'):'Recettes';
   const v=cur,ouvertes=new Set([...z.querySelectorAll('details[open]')].map(d=>d.dataset.r));
@@ -729,7 +754,7 @@ function recettes(){
     const l=pour(v);
     h+=l.map(r=>{
       const info=[r.temps,r.personnes,!v.seul&&r.cible===fam(v)?'toutes les variétés':''].filter(Boolean).join(' · ');
-      return `<details class="rc" data-r="${esc(r.id)}"${ouvertes.has(r.id)?' open':''}><summary>${esc(r.titre)}${info?`<small>${esc(info)}</small>`:''}</summary><div><h4>Ingrédients</h4><ul>${lignesDe(r.ingredients).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Étapes</h4><ol>${lignesDe(r.etapes).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="act"><button type="button" class="bt ok" data-rc="copie">Copier la recette</button><button type="button" class="bt" data-rc="modif">Modifier</button></div></div></details>`}).join('')||'<p>Pas encore de recette pour ce produit.</p>';
+      return carte(r,info,`<button type="button" class="bt ok" data-rc="copie">Copier la recette</button><button type="button" class="bt" data-rc="modif">Modifier</button>`,ouvertes.has(r.id))}).join('')||'<p>Pas encore de recette pour ce produit.</p>';
     h+='<div class="act"><button type="button" class="bt" data-rc="ajout">Ajouter une recette</button></div>';
   }
   z.innerHTML=h;
@@ -745,7 +770,6 @@ function saisie(r){
   for(const k of['titre','temps','personnes','ingredients','etapes'])e[k].value=r?r[k]:'';
   if(r)e.cible.value=r.cible;
   if(e.cible.selectedIndex<0)e.cible.selectedIndex=0;
-  e.code.value=codeVu;e.garder.checked=!!coffre.lit();
   $('rsup').hidden=!r;$('rerr').textContent='';avant=etat();
   $('dlg').showModal();$('dlg').scrollTop=0;e.titre.focus();
 }
@@ -753,15 +777,13 @@ function ferme(){if(!envoi&&(etat()===avant||confirm('Fermer sans enregistrer ?'
 async function envoie(corps){
   const e=R$(),dit=t=>{$('rerr').textContent=t;$('rerr').scrollIntoView({block:'nearest'})};
   if(envoi)return;
-  if(!e.code.value.trim()){dit('Entrez le code d’équipe.');e.code.focus();return}
   envoi=true;for(const b of['rok','rnon','rsup'])$(b).disabled=true;
   $('rok').textContent='Enregistrement…';dit('');
   try{
-    const j=await google({...corps,code:e.code.value.trim()});
+    const j=await google({...corps,code:OUVERT});
     if(j.ok){
-      codeVu=e.code.value.trim();coffre.met(e.garder.checked?codeVu:'');
       RC=j.recettes;rcErr=false;$('dlg').close();recettes();
-    }else{if(j.code){codeVu='';coffre.met('')}dit(j.erreur)}
+    }else dit(j.erreur)
   }catch{dit('Pas de réponse de Google. Votre texte est toujours là : vérifiez la connexion et réessayez.')}
   envoi=false;for(const b of['rok','rnon','rsup'])$(b).disabled=false;
   $('rok').textContent='Enregistrer';
@@ -794,6 +816,7 @@ addEventListener('click',ev=>{
   }
 });
 function ouvre(id,bouge){
+  if(id==='recettes'&&RECETTES_URL){$('app').classList.add('fiche');toutes();$('main').scrollTop=0;if(bouge&&innerWidth<=640)scrollTo(0,0);return}
   const v=ALL.find(x=>x.id===id);
   $('app').classList.toggle('fiche',!!v);
   if(!v){marque();return}
@@ -822,6 +845,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({t:type(),q:$('q').value,u:$('u').value,s:$('s').checked,id:cur.id,f:$('app').classList.contains('fiche')}));
 const start=d=>{
   if(d?.id){$('q').value=d.q||'';$('u').value=d.u||'';$('s').checked=!!d.s;for(const x of document.getElementsByName('t'))x.checked=x.value===(d.t||'');cur=ALL.find(v=>v.id===d.id)||cur}
+  if(RECETTES_URL)$('tr').hidden=false;
   fiche();liste();charge();
   const h=location.hash.slice(1);if(h)ouvre(h);else if(d?.f)$('app').classList.add('fiche');
 };
