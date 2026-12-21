@@ -719,7 +719,7 @@ async function charge(){
   try{const j=await google();if(!j.ok)throw Error();RC=j.recettes}catch{rcErr=!RC}
   recettes();
 }
-const carte=(r,info,boutons,ouv)=>`<details class="rc" data-r="${esc(r.id)}"${ouv?' open':''}><summary>${esc(r.titre)}${info?`<small>${esc(info)}</small>`:''}</summary><div><h4>Ingrédients</h4><ul>${lignesDe(r.ingredients).map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>Étapes</h4><ol>${lignesDe(r.etapes).map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="act">${boutons}</div></div></details>`;
+const carte=(r,info,boutons,ouv)=>`<details class="rc" data-r="${esc(r.id)}"${ouv?' open':''}><summary>${esc(r.titre||'Recette sans titre')}${info?`<small>${esc(info)}</small>`:''}</summary><div>${lignesDe(r.ingredients).length?`<h4>Ingrédients</h4><ul>${lignesDe(r.ingredients).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${lignesDe(r.etapes).length?`<h4>Étapes</h4><ol>${lignesDe(r.etapes).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}<div class="act">${boutons}</div></div></details>`;
 function toutes(){
   vue='toutes';
   const ouvertes=new Set([...$('body').querySelectorAll('details[open]')].map(d=>d.dataset.r));
@@ -790,8 +790,7 @@ async function envoie(corps){
 }
 $('rf').addEventListener('submit',ev=>{
   ev.preventDefault();const e=R$();
-  for(const[k,t]of[['titre','Il manque le titre.'],['ingredients','Il manque les ingrédients.'],['etapes','Il manque les étapes.']])
-    if(!e[k].value.trim()){$('rerr').textContent=t;e[k].focus();return}
+  if(!['titre','temps','personnes','ingredients','etapes'].some(k=>e[k].value.trim())){$('rerr').textContent='La recette est vide : remplissez au moins une case.';e.titre.focus();return}
   const o=e.cible.selectedOptions[0];
   const r={...edit,cible:o.value,produit:o.textContent};
   for(const k of['titre','temps','personnes','ingredients','etapes'])r[k]=e[k].value;
@@ -801,7 +800,7 @@ $('rnon').addEventListener('click',ferme);
 $('dlg').addEventListener('cancel',ev=>{ev.preventDefault();ferme()});
 $('rsup').addEventListener('click',()=>{if(confirm('Supprimer cette recette pour tout le monde ?'))envoie({action:'supprimer',id:edit.id,maj:edit.maj})});
 addEventListener('beforeunload',ev=>{if($('dlg').open&&etat()!==avant)ev.preventDefault()});
-const texteRecette=r=>`${r.titre}\n${[r.temps,r.personnes].filter(Boolean).join(' · ')}\n\nIngrédients\n${lignesDe(r.ingredients).map(x=>'- '+x.replace(/^[-•]\s*/,'')).join('\n')}\n\nÉtapes\n${lignesDe(r.etapes).map((x,i)=>`${i+1}. ${x}`).join('\n')}`.replace(/\n{3,}/g,'\n\n');
+const texteRecette=r=>{const ing=lignesDe(r.ingredients),et=lignesDe(r.etapes);return [r.titre||'Recette',[r.temps,r.personnes].filter(Boolean).join(' · '),ing.length?'Ingrédients\n'+ing.map(x=>'- '+x.replace(/^[-•]\s*/,'')).join('\n'):'',et.length?'Étapes\n'+et.map((x,i)=>`${i+1}. ${x}`).join('\n'):''].filter(Boolean).join('\n\n')};
 addEventListener('click',ev=>{
   const b=ev.target.closest('[data-rc]');if(!b)return;
   const a=b.dataset.rc,r=RC?.find(x=>x.id===b.closest('details')?.dataset.r);
